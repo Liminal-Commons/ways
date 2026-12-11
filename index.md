@@ -161,6 +161,8 @@ its doc and heading. Built from the docs by `tools/plugin/build_plugin.py`; neve
 - a rule is guarded in one harness and another harness acts: **does a rule bind an agent that no guard reaches?** Held
   by: the guards that exist; advice for the harnesses without one. (`ways/shared-nodes.md`, *A guard reaches one
   harness; the rules bind all*)
+- a privileged action would touch several owners or needs the decider: **how does a node carry out its privileged
+  actions?** Held by: advice, until a node's broker exists. (`ways/shared-nodes.md`, *A node's broker*)
 - an agent acts on a shared machine where ownership is unclear: **how does a node say who owns what?** Held by: advice.
   (`ways/shared-nodes.md`, *Who owns what on a node*)
 - writing a trace, a notice or a commit on a shared machine: **how does an agent show whose session it acts in?** Held
@@ -180,12 +182,17 @@ its doc and heading. Built from the docs by `tools/plugin/build_plugin.py`; neve
 - about to stop, remove or change something on a shared machine: **what may an agent stop, remove or change on a shared
   node?** Held by: a guard in the harnesses that have one; advice for the rest. (`ways/shared-nodes.md`, *Touch only
   what is yours*)
+- something writes outputs each run, or a backup or log grows: **what rule does an owner declare for ending old outputs,
+  and how is it carried out?** Held by: advice; the node's broker once it exists. (`ways/shared-nodes.md`, *Retention,
+  declared and carried out*)
 - changing, claiming or binding something shared, or finding a rule wrong: **what traces does an agent leave on a shared
   node, and in what form?** Held by: the node's scan, which shows clashes, stale claims and notices without an
   acknowledgement; advice for the rest. (`ways/shared-nodes.md`, *The traces*)
 - a shared resource harms another owner's work and no rule stops it: **when does a session propose that a resource come
   under a shared place's rules, or that its rule change?** Held by: advice. (`ways/shared-nodes.md`, *A resource under a
   place's rules*)
+- a node holds what its owners cannot remake: **where is the copy that no attack on the node reaches?** Held by: advice;
+  the node's reminder when the copy is old. (`ways/shared-nodes.md`, *An offline copy*)
 - a node pins the ways and its projects take the plugin: **which release of the ways do the projects on a node run?**
   Held by: the rules builder's `check` (`tools/commons/build_rules.py`); advice for the rest. (`ways/shared-nodes.md`,
   *The pinned release and the projects on a node*)
@@ -348,6 +355,7 @@ its doc and heading. Built from the docs by `tools/plugin/build_plugin.py`; neve
   - how does a session take, answer and act on an issue or pull request someone else opened?
     (`ways/reviewing-and-landing.md`, *Issues from others*)
   - what is the node's decider asked before it is done? (`ways/shared-nodes.md`, *Ask the decider first*)
+  - how does a node carry out its privileged actions? (`ways/shared-nodes.md`, *A node's broker*)
   - is this spend allowed, and have I told the person what it costs? (`ways/time-and-cost.md`, *Money is asked first*)
   - what may I put in quotation marks as the person's words? (`ways/working-with-a-person.md`, *Their words, exactly*)
   - is the person thinking aloud, or asking for a proposal? (`ways/working-with-a-person.md`, *Questions are
@@ -458,6 +466,9 @@ its doc and heading. Built from the docs by `tools/plugin/build_plugin.py`; neve
   - what do I do in a shared place that has no rules? (`ways/shared-nodes.md`, *A shared place with no rules*)
   - when does a session propose that a resource come under a shared place's rules, or that its rule change?
     (`ways/shared-nodes.md`, *A resource under a place's rules*)
+  - what rule does an owner declare for ending old outputs, and how is it carried out? (`ways/shared-nodes.md`,
+    *Retention, declared and carried out*)
+  - where is the copy that no attack on the node reaches? (`ways/shared-nodes.md`, *An offline copy*)
   - what comes before I change what users or the public meet? (`ways/working-with-a-person.md`, *What the world meets is
     theirs to release*)
   - what must the mechanism that changes what is live hold? (`ways/working-with-a-person.md`, *How a change to what is
@@ -537,9 +548,14 @@ its doc and heading. Built from the docs by `tools/plugin/build_plugin.py`; neve
 - **One rules file every agent reads** (`ways/shared-nodes.md`, *One rules file every agent reads*)
   - The pinned release and the projects on a node: which release of the ways do the projects on a node run?
     (`ways/shared-nodes.md`, *The pinned release and the projects on a node*)
+- **Ask the decider first** (`ways/shared-nodes.md`, *Ask the decider first*)
+  - A node's broker: how does a node carry out its privileged actions? (`ways/shared-nodes.md`, *A node's broker*)
 - **Leave it as you found it** (`ways/shared-nodes.md`, *Leave it as you found it*)
   - An end for everything you make: how long does what an agent makes on a shared node live, and who ends it?
     (`ways/shared-nodes.md`, *An end for everything you make*)
+- **An end for everything you make** (`ways/shared-nodes.md`, *An end for everything you make*)
+  - Retention, declared and carried out: what rule does an owner declare for ending old outputs, and how is it carried
+    out? (`ways/shared-nodes.md`, *Retention, declared and carried out*)
 - **One holder for each fact** (`ways/the-record.md`, *One holder for each fact*)
   - The set: does this project keep a set of invariants and possibilities, and where does it live?
     (`ways/invariants-and-possibilities.md`, *The set*)

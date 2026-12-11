@@ -4,6 +4,30 @@ Each release, newest first. A way removed, or changed so that a project must wor
 way added, a minor; wording and fixes that change no way, a patch. While the repository is private the version stays
 below 1.0.0, and a release that would be major raises the minor number instead.
 
+## v0.14.0 (2026-12-11)
+
+- **A node's broker:** a new way in `shared-nodes.md`, *A node's broker* (`ways 85` (a), at his word of 2026-12-11
+  ~04:22 UTC). A node carries out its privileged actions through one broker with a fixed list of actions. It takes no
+  authority from a file every agent can write. Only what the node's schedule already does runs without a key, and every
+  other change waits for an approver's own key, which the one who asks never gives. It records each job. The doc's list
+  of words gains *a broker* and *an approver*. A way added, so this release raises the minor number.
+- **Retention, declared and carried out:** a new way in `shared-nodes.md` (`ways 86` (a), at his word of
+  2026-12-11 ~04:22 UTC). An owner declares a retention rule for each place that holds outputs. It is carried out in two
+  steps, a list shown to the owner and the removal a day later unless stopped, and never on what cannot be rebuilt or on
+  the last verified copy. A log is rotated by renaming, and a file its writer holds open is never trimmed in place. A
+  way added.
+- **An offline copy:** a new way in `shared-nodes.md` (`ways 89` (a), at his word of 2026-12-11 ~04:47 UTC). One copy
+  of what an owner cannot remake is kept on an encrypted drive that is plugged in only for the copy and unplugged at
+  once after it. Whether the drive unlocks itself stays in the node's own rules. A way added.
+- **Changed, with `ways 86`:** *An end for everything you make*, point 2: the node's broker may prune an output by its
+  owner's declared retention.
+- **Changed (`ways 90` (a), at his word of 2026-12-11 ~04:22 UTC):** *Shared services are their keeper's*: the keeper
+  restarts or reconfigures a shared service, or approves a job through the node's broker, where an agent with a need
+  asks.
+- **Changed (`ways 93` (a), at his word of 2026-12-11 ~04:22 UTC):** *Ask the decider first*, a point 3: an action the
+  decider accepted into a broker's configuration is the standing form of an approval, and a job of it needs no new
+  proposal.
+
 ## v0.13.0 (2026-12-11)
 
 - **How a session takes issues from others:** a new way in `reviewing-and-landing.md`, *Issues from others*

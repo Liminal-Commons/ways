@@ -1,7 +1,7 @@
 {
   "$schema": "https://anthropic.com/claude-code/plugin.schema.json",
   "name": "ways",
-  "version": "0.13.0",
+  "version": "0.14.0",
   "description": "The ways of working: a few always on, and a skill per area pointing to its doc.",
   "author": {
     "name": "Liminal Commons"

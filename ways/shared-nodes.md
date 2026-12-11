@@ -15,6 +15,8 @@ The words used here:
 - **An owner** is a person whose agents act on the node. The ways speak of "the person" a session works with; on a
   node, each owner is that person for their own sessions.
 - **The decider** is the person whose word decides the node's rules.
+- **A broker** is the one gate through which a node carries out its privileged actions.
+- **An approver** is a person whose own key a change waits for.
 - **A regime** is how a node runs isolated work: containers, virtual machines or plain processes. A node may run more
   than one. These ways name none: they speak of what runs (a process, a container, a machine) and what is kept (a
   file, an image, a disk, a checkpoint, a volume), and a node's own rules hold each regime's rules.
@@ -107,7 +109,8 @@ The words used here:
 
 - *When:* a shared service needs a restart, a change or a load
 - *Settles:* who may restart, reconfigure or load models into a node's shared services?
-- *Answer:* Never restart or reconfigure a shared service of the node, or load models into it. Its keeper does.
+- *Answer:* Never restart or reconfigure a shared service of the node, or load models into it. Its keeper does, or
+  approves a job through the node's broker; an agent with a need asks there.
 - *Why:* a shared service holds one model, or one state, for each kind of work, and everyone else depends on it.
 - *Serves:* [principles.md](../principles.md), *Owed to all it reaches*
 - *Since:* 2026-12-10
@@ -130,6 +133,8 @@ The words used here:
      - it treats every reserved port and active claim as protected;
      - it never touches a shell or window a person opened;
      - it writes each action to the change log.
+  3. An action the decider accepted into a broker's configuration is the standing form of an approval; a job of it
+     needs no new proposal.
 - *Why:* these outlive the agent that made them, or act on everyone at once.
 - *Serves:* [principles.md](../principles.md), *People decide*
 - *Since:* 2026-12-10
@@ -157,8 +162,9 @@ The words used here:
   1. Keep one working copy of each repository, named in your project's docs. Build from a mirror, an archive or that
      copy, never from a copy made for the occasion, and delete a build or scratch copy in the session that made it.
   2. Anything that writes a new file, image or dump each time it runs (a deploy, a build, a backup, a test, a browser
-     check) says how long that output is kept and where the tool is written, and prunes only its own. An image you
-     build carries a label naming your project, so your pruning cannot reach anyone else's.
+     check) says how long that output is kept and where the tool is written, and prunes only its own, or the node's
+     broker prunes it by its owner's declared retention (*Retention, declared and carried out*). An image you build
+     carries a label naming your project, so your pruning cannot reach anyone else's.
   3. A browser ends with its run. A tool that starts one uses one fixed profile folder named for its owner and
      project, and stops the browser it started, by its process identifier, when its run ends, a failed or
      interrupted run too.
@@ -262,6 +268,62 @@ The words used here:
 - *Within:* [checks-before-changes.md](checks-before-changes.md), *Read the machine's rules first*
 - *Since:* 2026-12-10
 - *Held by:* advice
+
+## A node's broker
+
+- *When:* a privileged action would touch several owners or needs the decider
+- *Settles:* how does a node carry out its privileged actions?
+- *Answer:*
+  1. Through one broker: a list of actions fixed in advance, so that nothing else can be run, each with its arguments
+     checked; no free-form command.
+  2. It acts only on what its configuration names, which changes only as the node's rules do. It takes no authority
+     from a file every agent can write, nor from what an asker says.
+  3. An action runs without a key only if the worst it can do is what the node's schedule already does, whoever asks.
+     Every other change waits for an approver's own key, which never reaches the node. The one who asks never
+     approves.
+  4. Where agents share one user account, a token (a secret string sent with each request) says whom an honest agent
+     acts for; it guards nothing. Say what the account the broker runs as guards and what it does not. Until the
+     broker runs as its own account, an agent that breaks the rules can change what it trusts; say so where the
+     node's rules list what the broker guards.
+  5. It records each job, and writes one line to the change log.
+- *Why:* a privileged action done by hand leaves no list of what it may do, no one to say no, and no record; one done
+  by a gate that trusts a writable file is no gate.
+- *Serves:* [principles.md](../principles.md), *People decide*
+- *Within:* [shared-nodes.md](shared-nodes.md), *Ask the decider first*
+- *Since:* 2026-12-11
+- *Held by:* advice, until a node's broker exists
+
+## Retention, declared and carried out
+
+- *When:* something writes outputs each run, or a backup or log grows
+- *Settles:* what rule does an owner declare for ending old outputs, and how is it carried out?
+- *Answer:*
+  1. The owner declares a retention rule for each place that holds outputs, as counts or ages.
+  2. The tool that wrote them, or the node's broker by that rule, carries it out in two steps: a list of what goes and
+     what stays, shown to the owner, then the removal of that list a day later unless stopped.
+  3. Never what the owner keeps live and cannot rebuild, and never the last verified copy of what an owner cannot
+     remake.
+  4. A log is rotated by renaming where its writer reopens it; otherwise only whole dated files past their age go. A
+     file its writer holds open is never emptied or trimmed.
+- *Why:* what is never ended piles up, and what is ended by a rule nobody wrote is data lost.
+- *Serves:* [principles.md](../principles.md), *Owed to all it reaches*
+- *Within:* [shared-nodes.md](shared-nodes.md), *An end for everything you make*
+- *Since:* 2026-12-11
+- *Held by:* advice; the node's broker once it exists
+
+## An offline copy
+
+- *When:* a node holds what its owners cannot remake
+- *Settles:* where is the copy that no attack on the node reaches?
+- *Answer:*
+  1. Keep one copy of what an owner cannot remake on an encrypted drive that is plugged in only for the copy and
+     unplugged at once after it.
+  2. A person plugs it in; the copy is checked by reading it back; the node never deletes on it.
+  3. A copy that is always plugged in is a second copy, not the offline one.
+- *Why:* an attack on the node deletes or encrypts the backups it can reach, and a drive that is out is not reachable.
+- *Serves:* [principles.md](../principles.md), *Owed to all it reaches*
+- *Since:* 2026-12-11
+- *Held by:* advice; the node's reminder when the copy is old
 
 ## Retired
 

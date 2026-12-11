@@ -37,3 +37,9 @@ bear on the work.
   do I do in a shared place that has no rules?
 - **A resource under a place's rules**. When: a shared resource harms another owner's work and no rule stops it.
   Question: when does a session propose that a resource come under a shared place's rules, or that its rule change?
+- **A node's broker**. When: a privileged action would touch several owners or needs the decider. Question: how does a
+  node carry out its privileged actions?
+- **Retention, declared and carried out**. When: something writes outputs each run, or a backup or log grows. Question:
+  what rule does an owner declare for ending old outputs, and how is it carried out?
+- **An offline copy**. When: a node holds what its owners cannot remake. Question: where is the copy that no attack on
+  the node reaches?
