@@ -1,0 +1,10 @@
+[project]
+name = "ways-tools"
+# uv needs a version; the release's version is held in .claude-plugin/plugin.json, and this one never changes.
+version = "0.0.0"
+description = "The tools that serve the ways of working: costs, review pages, the prose check, the plugin's builder."
+requires-python = ">=3.14"
+dependencies = []
+
+[tool.uv]
+package = false

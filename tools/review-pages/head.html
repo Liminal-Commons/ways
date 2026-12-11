@@ -1,0 +1,63 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>How it hangs together</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@500;600&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+/* VOICE work: one integrated design for the one who decides, the whole before the parts
+   IDEA the review desk's own sheet, as in earlier review pages: a cobalt strip, then the picture, then the asks
+   PICTURE the chain drawn as one figure: who, where, what can be done, what lasts, with the blue path of "may"
+   COLOUR AND TYPE white, ink, cobalt #1240e0 for the strip and the may-path, pale #eef2ff zones; night #0a0d18; Space Grotesk 600 + Inter
+   LAYOUT strip, the picture and its paragraph, the choices, the design, the path, the audit, the strategy */
+:root{color-scheme:light dark;--bg:light-dark(#ffffff,#0a0d18);--ink:light-dark(#0b0d12,#e8ebf4);--mute:light-dark(#4a5163,#a3abc2);--zone:light-dark(#eef2ff,#121a33);--line:light-dark(#d5dcf0,#26305a);--acc:light-dark(#1240e0,#7d9bff);--strip:#1240e0;--onstrip:#ffffff}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html{scroll-padding-top:24px}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 Inter,system-ui,sans-serif;overflow-x:clip}
+::selection{background:var(--acc);color:var(--bg)}
+h1,h2,h3{font-family:"Space Grotesk",Inter,sans-serif;letter-spacing:-.02em;line-height:1.1;margin:0}
+h1{font-size:clamp(32px,5vw,46px);font-weight:600;text-wrap:balance}
+h2{font-size:24px;font-weight:600;margin-bottom:12px;text-wrap:balance}
+h3{font-size:17px;font-weight:600;margin:22px 0 6px}
+p{margin:0 0 12px;max-width:72ch}
+ul,ol{margin:0 0 12px;padding-left:1.2em;max-width:76ch}li{margin-bottom:5px}li>ul,li>ol{margin:6px 0 4px}
+a{color:inherit;text-underline-offset:3px}
+a:focus-visible{outline:2px solid var(--acc);outline-offset:2px}
+.band{padding:clamp(24px,4vw,56px) max(5vw,16px)}
+.wrap{max-width:1240px;margin:0 auto}
+.strip{background:var(--strip);color:var(--onstrip)}
+.strip .ask{font-size:18px;max-width:80ch;margin-top:14px}
+.strip .meta{font-size:14px;opacity:.85;margin-top:10px}
+.strip code{color:var(--onstrip)}
+.plate{background:var(--zone);border-block:1px solid var(--line)}
+.nav{display:flex;flex-wrap:wrap;gap:6px 18px;font-size:15px;margin-top:16px}
+table{border-collapse:collapse;width:100%;font-size:15px;margin-bottom:14px}
+th,td{text-align:left;padding:8px 12px 8px 0;border-bottom:1px solid var(--line);vertical-align:top}
+th{font-weight:600;font-size:14px;color:var(--mute)}
+.src,.src p{font-size:14px;color:var(--mute)}
+.ref{text-decoration:underline dotted;text-underline-offset:3px}
+code{font-size:.92em;overflow-wrap:anywhere}
+pre{font:13px/1.5 ui-monospace,Consolas,monospace;background:var(--zone);border:1px solid var(--line);
+  padding:12px 14px;overflow-x:auto;white-space:pre;margin:0 0 14px;max-width:100%}
+.scroll{overflow-x:auto}
+.fig-wrap{margin:8px 0 22px}
+.figscroll{overflow-x:auto}
+.figscroll svg{display:block;width:100%;min-width:760px;height:auto;color:var(--ink)}
+.box rect{fill:var(--zone);stroke:var(--ink);stroke-width:1.4}
+.word{fill:none;stroke:var(--acc);stroke-width:1.4;stroke-dasharray:5 4}
+.kt{font:600 15px "Space Grotesk",Inter,sans-serif;fill:var(--ink)}
+.wt{font:italic 500 14px Inter,sans-serif;fill:var(--acc)}
+.lt{font:12.5px Inter,sans-serif;fill:var(--mute)}
+.lt .la{fill:var(--acc);font-weight:600}
+.fn{font:12px ui-monospace,Consolas,monospace;fill:var(--acc)}
+.arr line{stroke:var(--ink);stroke-width:1.4}
+.arr.acc line{stroke:var(--acc);stroke-width:2.2}
+.mafill{fill:var(--acc)}
+figcaption{font-size:14.5px;color:var(--mute);max-width:90ch;margin-top:10px}
+@media(max-width:600px){table{font-size:13px}.stack thead{display:none}.stack tr{display:grid;padding-block:10px;border-bottom:1px solid var(--line)}.stack td{display:flow-root;border:0;padding:3px 0;padding-inline-start:7.5em;text-align:start;white-space:normal}.stack td::before{content:attr(data-l);float:inline-start;width:7em;margin-inline-start:-7.5em;color:var(--mute);font-weight:600}.stack td:empty{display:none}}
+</style>
+<script>new MutationObserver(()=>{for(const c of document.querySelectorAll('.stack td:not([data-l])')){let i=0,p=c;while(p=p.previousElementSibling)i+=p.colSpan;c.dataset.l=c.closest('table').rows[0].cells[i]?.textContent||''}}).observe(document,{childList:true,subtree:true})</script>
+</head>

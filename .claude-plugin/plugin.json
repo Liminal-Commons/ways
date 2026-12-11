@@ -1,0 +1,13 @@
+{
+  "$schema": "https://anthropic.com/claude-code/plugin.schema.json",
+  "name": "ways",
+  "version": "0.13.0",
+  "description": "The ways of working: a few always on, and a skill per area pointing to its doc.",
+  "author": {
+    "name": "Liminal Commons"
+  },
+  "homepage": "https://github.com/Liminal-Commons/ways",
+  "repository": "https://github.com/Liminal-Commons/ways",
+  "license": "MIT",
+  "keywords": ["ways of working", "workflow", "skills", "decisions", "review"]
+}

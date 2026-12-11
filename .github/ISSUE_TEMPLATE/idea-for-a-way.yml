@@ -1,0 +1,31 @@
+name: An idea for a way
+description: Something the ways do not yet say, and that you think they should.
+title: "An idea for a way: "
+labels: ["enhancement"]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Issues here are public, and anyone can read them. No support is promised; issues are read as time allows.
+        A security problem does not go here. Use the private form:
+        https://github.com/Liminal-Commons/ways/security/advisories/new
+  - type: textarea
+    id: moment
+    attributes:
+      label: The moment it is for
+      description: When would a session or a person need it?
+    validations:
+      required: true
+  - type: textarea
+    id: question
+    attributes:
+      label: The question it settles
+      description: One question, in one sentence.
+    validations:
+      required: true
+  - type: textarea
+    id: do
+    attributes:
+      label: What you would do there, and why
+    validations:
+      required: true

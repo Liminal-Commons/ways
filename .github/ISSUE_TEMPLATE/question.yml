@@ -1,0 +1,18 @@
+name: A question
+description: Ask about the ways.
+title: "Question: "
+labels: ["question"]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Issues here are public, and anyone can read them. No support is promised; issues are read as time allows.
+        A security problem does not go here. Use the private form:
+        https://github.com/Liminal-Commons/ways/security/advisories/new
+  - type: textarea
+    id: question
+    attributes:
+      label: Your question
+      description: Say which doc or way it is about, if you can.
+    validations:
+      required: true

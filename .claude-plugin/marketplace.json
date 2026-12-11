@@ -1,0 +1,14 @@
+{
+  "name": "liminal-commons",
+  "owner": {
+    "name": "Liminal Commons"
+  },
+  "description": "The ways of working for a person and the Claude sessions that work with them, as one plugin.",
+  "plugins": [
+    {
+      "name": "ways",
+      "source": "./",
+      "description": "The ways of working: a few always on, and a skill per area pointing to its doc."
+    }
+  ]
+}

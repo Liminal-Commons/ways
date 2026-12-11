@@ -1,0 +1,24 @@
+{
+  "hooks": {
+    "SessionStart": [
+      {
+        "hooks": [
+          {
+            "type": "command",
+            "command": "cat \"${CLAUDE_PLUGIN_ROOT}/hooks/core.md\"; printf '\\nThe ways plugin folder: %s (its docs in ways/, its commands in bin/)\\n' \"${CLAUDE_PLUGIN_ROOT}\""
+          }
+        ]
+      }
+    ],
+    "UserPromptSubmit": [
+      {
+        "hooks": [
+          {
+            "type": "command",
+            "command": "date -u +'The time now: %Y-%m-%d %H:%M UTC'"
+          }
+        ]
+      }
+    ]
+  }
+}

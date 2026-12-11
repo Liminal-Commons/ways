@@ -1,0 +1,40 @@
+# A project's settings for session_costs.py and week.py. Copy this file into the project (not into the ways clone),
+# change every value to the project's own, and pass it as --config <path>.
+#
+# Every setting is required except openrouter_key. A missing setting is named by the tool, which then stops:
+# there are no defaults. Use single quotes for paths and patterns, so that backslashes need no escaping.
+
+[processes]
+# Read by both tools. Two regular expressions (Python's re syntax), matched against the command of each Bash or
+# PowerShell call, to sort the time a session spends into kinds. A command that matches neither is "other commands".
+
+# The commands that are the project's checks (its tests, type checks, linters).
+checks = 'pytest|npm (run )?test|cargo test'
+
+# The commands that build things (pages, images, packages).
+builds = 'make build|docker (compose|build)|npm ci'
+
+[week]
+# Read by week.py only.
+
+# The folder name Claude Code keeps this project's transcripts under, inside ~/.claude/projects/ (the project's path
+# with its separators and colon turned into hyphens). List that directory to find it.
+project_folder = 'c--example-my-project'
+
+# The other folders in ~/.claude/projects/ whose use draws on the same subscription allowance, counted as "the
+# account's other use". An empty list, [], counts none.
+other_folders = ['c--example-another-project']
+
+# The path of a file holding an OpenRouter API key, to report the money paid this month and the key's limit.
+# OPTIONAL: leave the line out and week.py skips OpenRouter and says so in its output. An absolute path, or one
+# relative to where the tool is run. Keep the key file out of git.
+openrouter_key = 'C:\example\secrets\openrouter-api-key'
+
+# The subscription's weekly allowance in dollars at API prices. Calibrate it from the person's own /usage reading at
+# a known spend: if /usage showed 40% used when the work since the reset came to $800 at API prices, the allowance
+# is about $2,000. The tool gives the week's use as a percentage of this.
+allowance_usd = 2000
+
+# When the allowance week resets: the weekday (monday to sunday, in English) and the hour (0 to 23), both in UTC.
+reset_weekday = 'saturday'
+reset_hour_utc = 6
