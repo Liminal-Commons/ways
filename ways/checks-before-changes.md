@@ -5,8 +5,8 @@ Dependencies have their own doc, [dependencies.md](dependencies.md); a shared no
 [shared-nodes.md](shared-nodes.md); landing work is [reviewing-and-landing.md](reviewing-and-landing.md).
 How to read a way: [the README](../README.md).
 
-*Read when:* changing code, a contract or a check; running checks; what runs, a secret or a key; a shared machine;
-Windows.
+*Read when:* changing code, a contract or a check; running checks; a screen people see; a flaky check; what runs, a
+secret or a key; a shared machine; Windows.
 
 ## Read the machine's rules first
 
@@ -46,7 +46,10 @@ Windows.
   `npm run check`. For docs, the prose check is part of it ([writing.md](writing.md), *The prose check*). Read its exit
   code as it is (*Claim no more than was checked*). Where the project's full check (every suite, its long end-to-end
   runs included) is long, it is not part of this: it runs once after a run of landings
-  ([reviewing-and-landing.md](reviewing-and-landing.md), *A full check after a run of landings*).
+  ([reviewing-and-landing.md](reviewing-and-landing.md), *A full check after a run of landings*). A check that reads
+  the repository's files reads the untracked ones that are not ignored as well as the tracked ones (`git ls-files
+  --cached --others --exclude-standard`), so a new file is checked before its first commit; it passes over a path
+  listed there that is a link or no longer exists, rather than failing on it.
 - *Why:* a commit that fails the check lands the failure on whoever comes next.
 - *Serves:* [principles.md](../principles.md), *Claim only what was checked*
 - *Since:* 2026-12-03
@@ -117,6 +120,34 @@ Windows.
 - *Why:* on 2026-12-03 a deploy's wait script piped through `| tail` hid a failed smoke check.
 - *Serves:* [principles.md](../principles.md), *Claim only what was checked*
 - *Since:* 2026-12-01
+- *Held by:* advice
+
+## A screen is checked by looking at it
+
+- *When:* calling a change to what people see on a screen done
+- *Settles:* is a passing test enough for a change to what people see?
+- *Answer:*
+  1. Look at it as people will: capture the served build at a desktop size and at a phone's size, with its overlays
+     open as they combine (drawers, dialogs, notices, bars that stay fixed).
+  2. Read each capture for overlap, clipping, layers stacked in the wrong order, text too faint to read, and the
+     parts of a phone's screen that hardware covers. Mend each before calling the change done.
+  3. Say which sizes and states were looked at, and which were not (*Claim no more than was checked*).
+- *Why:* tests passed while screens overlapped, clipped and hid text, again and again in one project's builds.
+- *Serves:* [principles.md](../principles.md), *Claim only what was checked*
+- *Since:* 2026-12-12
+- *Held by:* advice; a project's capture script, where it has one
+
+## A failure called flaky is traced first
+
+- *When:* a check fails on some runs and passes on others
+- *Settles:* run it again, loosen it, or find the cause?
+- *Answer:* Trace what happened in a failing run (its requests, messages, logs and timings) before running it again or
+  loosening a limit. Loosen a limit only where the trace shows the limit itself was wrong, and say why in the change
+  (*A check changes only where a decided design replaces it*).
+- *Why:* three such failures in one project each hid a fault: a storm of a hundred requests, two calls racing for want
+  of an await, and a time limit read from the wall clock on a busy shared machine.
+- *Serves:* [principles.md](../principles.md), *Claim only what was checked*
+- *Since:* 2026-12-12
 - *Held by:* advice
 
 ## What runs: pinned, and bound close

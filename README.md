@@ -99,12 +99,15 @@ the always-on ways at its start (`hooks/core.md`) and a skill per doc (`ways:<do
    path instead.) This only makes the plugin known.
 2. **In the project:** `claude plugin install ways@liminal-commons --scope project`, which writes
    `"enabledPlugins": {"ways@liminal-commons": true}` into its `.claude/settings.json`; commit that file. The plugin
-   loads only in that project, never for every session of the account. Each person who works in the project adds
-   the marketplace and installs the plugin once on their own machine.
+   loads only in that project. Each person who works in the project adds the marketplace and installs the plugin once
+   on their own machine. On a node whose rules make the shared ways a condition of hosting, it is installed once for
+   the account instead (`--scope user`), and a frozen archive turns it off in its own `.claude/settings.local.json`
+   ([ways/shared-nodes.md](ways/shared-nodes.md), *The pinned release and the projects on a node*).
 3. **In the project's CLAUDE.md, one line:** the general ways of working are `Liminal-Commons/ways`, through the plugin
    `ways`; this file and the project's own docs hold only what is the project's.
 4. **To take a new release:** `claude plugin marketplace update liminal-commons` (after a pull, where it was added
-   from a clone), and in each project `claude plugin update ways@liminal-commons --scope project`. Claude Code
+   from a clone), and in each project `claude plugin update ways@liminal-commons --scope project`, or once with
+   `--scope user` where it is installed for the account. Claude Code
    installs a copy of the plugin for each version, so a pull alone reaches no session; a session started after the
    update loads the new version. Then the plugin's `bin/ways-cite-check docs` (or wherever the
    project's docs are) lists any citation of a way that no longer resolves

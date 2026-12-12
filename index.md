@@ -21,6 +21,9 @@ its doc and heading. Built from the docs by `tools/plugin/build_plugin.py`; neve
 - changing what crosses a seam: messages, inputs, answers, refusals: **in what order do a shape, its checks and its code
   come?** Held by: the contract's own check (a command such as `npm run check:contract`).
   (`ways/checks-before-changes.md`, *The shape, then its checks, then the code*)
+- calling a change to what people see on a screen done: **is a passing test enough for a change to what people see?**
+  Held by: advice; a project's capture script, where it has one. (`ways/checks-before-changes.md`, *A screen is checked
+  by looking at it*)
 - a piece is ready to land and some checks already fail: **may a piece land while some checks fail?** Held by: advice;
   the landing's record says the baseline. (`ways/checks-before-changes.md`, *Landing against a named baseline*)
 - a change can be run and rolled back, as a dry run: **may I keep a change before I have seen what it would do?** Held
@@ -28,6 +31,8 @@ its doc and heading. Built from the docs by `tools/plugin/build_plugin.py`; neve
 - working on a shared machine, before changing anything that runs: **on a shared machine, what comes before the
   project's own rules?** Held by: the machine's guard hook, for what it blocks; advice for the rest.
   (`ways/checks-before-changes.md`, *Read the machine's rules first*)
+- a check fails on some runs and passes on others: **run it again, loosen it, or find the cause?** Held by: advice.
+  (`ways/checks-before-changes.md`, *A failure called flaky is traced first*)
 - saying what was checked, or what a check showed: **what may I claim as checked, and what is unverified?** Held by:
   advice. (`ways/checks-before-changes.md`, *Claim no more than was checked*)
 - a secret is to be stored, passed on, logged or committed: **where may a secret be kept?** Held by: a guard in the
@@ -130,6 +135,18 @@ its doc and heading. Built from the docs by `tools/plugin/build_plugin.py`; neve
   (`ways/learning.md`, *Where a change lands: single, double and triple loop*)
 - a piece is handed off, and its rung chosen: **which rungs can a piece of work sit on?** Held by: the ledger's `rung`
   column; advice. (`ways/learning.md`, *The cost-capability ladder*)
+
+## Working with a peer agent (`ways/peer-working.md`)
+
+- a peer's proposal looks wrong, local to one project, or too early: **go along with a peer, or say so?** Held by:
+  advice. (`ways/peer-working.md`, *Pushback is owed*)
+- writing to a peer, or reading what it wrote: **where do peers write to each other, and what does an entry hold?** Held
+  by: advice. (`ways/peer-working.md`, *The channel between peers*)
+- two peers could both change a repository: **who may change a repository while a peer works on the same project?** Held
+  by: the channel's record of who holds each repository's writing. (`ways/peer-working.md`, *One writer for each
+  repository*)
+- a peer's change, release or design is about to land: **who reads a peer's change before it lands, and how?** Held by:
+  advice; the release, which waits for the read. (`ways/peer-working.md`, *A peer's cold read before landing*)
 
 ## Reviewing and landing (`ways/reviewing-and-landing.md`)
 
@@ -332,6 +349,8 @@ its doc and heading. Built from the docs by `tools/plugin/build_plugin.py`; neve
   - in what form does something for the person's review go to them? (`ways/decisions-and-designs.md`, *A page for their
     review*)
   - what does a brief hold, so the agent needs nothing from the conversation? (`ways/delegating.md`, *The brief*)
+  - where do peers write to each other, and what does an entry hold? (`ways/peer-working.md`, *The channel between
+    peers*)
   - where is what waits on the person kept, and how is it told? (`ways/the-record.md`, *What waits on the person*)
   - how long may a message to the person be? (`ways/working-with-a-person.md`, *Messages: short*)
   - how are asks set out, so none is missed and a yes names its item? (`ways/working-with-a-person.md`, *Asks go at the
@@ -352,6 +371,7 @@ its doc and heading. Built from the docs by `tools/plugin/build_plugin.py`; neve
     and changes*)
   - where the law leaves room or a finding needs a mark, who decides? (`ways/law-and-regulation.md`, *Choices, and
     counsel*)
+  - go along with a peer, or say so? (`ways/peer-working.md`, *Pushback is owed*)
   - how does a session take, answer and act on an issue or pull request someone else opened?
     (`ways/reviewing-and-landing.md`, *Issues from others*)
   - what is the node's decider asked before it is done? (`ways/shared-nodes.md`, *Ask the decider first*)
@@ -378,11 +398,16 @@ its doc and heading. Built from the docs by `tools/plugin/build_plugin.py`; neve
   - may I keep a change before I have seen what it would do? (`ways/checks-before-changes.md`, *Try before you keep*)
   - what may I claim as checked, and what is unverified? (`ways/checks-before-changes.md`, *Claim no more than was
     checked*)
+  - is a passing test enough for a change to what people see? (`ways/checks-before-changes.md`, *A screen is checked by
+    looking at it*)
+  - run it again, loosen it, or find the cause? (`ways/checks-before-changes.md`, *A failure called flaky is traced
+    first*)
   - what does an agent's final report hold? (`ways/delegating.md`, *The report an agent returns*)
   - how does a check by an agent go, from what it is given to its findings? (`ways/delegating.md`, *Fresh agents for
     checks and reviews*)
   - what does an item of the set hold? (`ways/invariants-and-possibilities.md`, *An item*)
   - how is research into which laws may apply done and reported? (`ways/law-and-regulation.md`, *The research*)
+  - who reads a peer's change before it lands, and how? (`ways/peer-working.md`, *A peer's cold read before landing*)
   - has a fresh agent checked this design against the record and the lenses before the person reads it?
     (`ways/reviewing-and-landing.md`, *A fresh check before a design goes to the person*)
   - how do I take in an agent's work and land it? (`ways/reviewing-and-landing.md`, *Taking in an agent's work*)
@@ -446,6 +471,8 @@ its doc and heading. Built from the docs by `tools/plugin/build_plugin.py`; neve
     and a fix has a due date*)
   - does this project need a frame, and what does it hold? (`ways/law-and-regulation.md`, *A project's frame*)
   - when is a project's frame reviewed? (`ways/law-and-regulation.md`, *Keeping it current*)
+  - who may change a repository while a peer works on the same project? (`ways/peer-working.md`, *One writer for each
+    repository*)
   - how do I tell the projects that take this work, and when do they move? (`ways/reviewing-and-landing.md`, *When other
     projects take your work*)
   - what is a change rehearsed on before it reaches production? (`ways/reviewing-and-landing.md`, *A rehearsal before
@@ -542,6 +569,10 @@ its doc and heading. Built from the docs by `tools/plugin/build_plugin.py`; neve
 - **Trials** (`ways/learning.md`, *Trials*)
   - Say what the loaded ways changed: is the loaded guidance in my context, and which part changed what I do?
     (`ways/learning.md`, *Say what the loaded ways changed*)
+- **A fresh check before a design goes to the person** (`ways/reviewing-and-landing.md`, *A fresh check before a design
+  goes to the person*)
+  - A peer's cold read before landing: who reads a peer's change before it lands, and how? (`ways/peer-working.md`, *A
+    peer's cold read before landing*)
 - **Commit by path, and push** (`ways/reviewing-and-landing.md`, *Commit by path, and push*)
   - Two sessions in one working copy: how do I commit without taking in another session's uncommitted change?
     (`ways/reviewing-and-landing.md`, *Two sessions in one working copy*)

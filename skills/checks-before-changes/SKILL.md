@@ -2,7 +2,7 @@
 name: checks-before-changes
 description: >-
   Checks before changes: the ways of working for this. Read when changing code, a contract or a check; running checks;
-  what runs, a secret or a key; a shared machine; Windows.
+  a screen people see; a flaky check; what runs, a secret or a key; a shared machine; Windows.
 ---
 
 # Checks before changes
@@ -26,6 +26,10 @@ links where they bear on the work.
 - **A refusal teaches**. When: a tool, hook, guard or model refuses a step. Question: a refusal: retry, or follow it?
 - **Claim no more than was checked**. When: saying what was checked, or what a check showed. Question: what may I claim
   as checked, and what is unverified?
+- **A screen is checked by looking at it**. When: calling a change to what people see on a screen done. Question: is a
+  passing test enough for a change to what people see?
+- **A failure called flaky is traced first**. When: a check fails on some runs and passes on others. Question: run it
+  again, loosen it, or find the cause?
 - **What runs: pinned, and bound close**. When: starting, deploying or exposing something that runs. Question: how is
   what runs pinned, and where does it listen?
 - **Secrets**. When: a secret is to be stored, passed on, logged or committed. Question: where may a secret be kept?

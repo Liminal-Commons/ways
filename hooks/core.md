@@ -72,7 +72,8 @@ each message; read it there.
 At each moment below, load the skill named before acting, or read its doc in the plugin folder named below. `index.md`,
 at that folder's root, lists every way by moment and question.
 
-- `ways:checks-before-changes`: changing code, a contract or a check; running checks; what runs, a secret or a key...
+- `ways:checks-before-changes`: changing code, a contract or a check; running checks; a screen people see; a flaky
+  check...
 - `ways:decisions-and-designs`: putting a choice or design to the person, recording their word, or a review page.
 - `ways:delegating`: handing work to an agent, writing its brief, or setting up its worktree.
 - `ways:dependencies`: adding, researching or updating a dependency, an image or a runtime; setting up a project's
@@ -80,6 +81,7 @@ at that folder's root, lists every way by moment and question.
 - `ways:invariants-and-possibilities`: starting a project's set, changing an item, or checking work against the set.
 - `ways:law-and-regulation`: making what others use or holds their data, a design changing that, or a frame's review.
 - `ways:learning`: a trial, making or reusing, splitting a piece, or moving work to a cheaper rung.
+- `ways:peer-working`: a peer agent on the same project; passing a repository's writing; writing to a peer.
 - `ways:reviewing-and-landing`: checking a design for the person, taking in an agent's work, landing, committing,
   pushing or releasing.
 - `ways:shared-nodes`: a shared machine, its owners, its rules or its traces.

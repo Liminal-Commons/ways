@@ -4,6 +4,24 @@ Each release, newest first. A way removed, or changed so that a project must wor
 way added, a minor; wording and fixes that change no way, a patch. While the repository is private the version stays
 below 1.0.0, and a release that would be major raises the minor number instead.
 
+## v0.15.0 (2026-12-12)
+
+- **A screen is checked by looking at it:** a new way in `checks-before-changes.md` (`ways 101` (a), at his word of
+  2026-12-12 ~20:46 UTC). A change to what people see is called done only once a capture of the served build has
+  been read, at a desktop and a phone size with its overlays open together, for overlap, clipping, stacking, contrast
+  and covered edges, and what was not looked at is said. A way added, so this release raises the minor number.
+- **A failure called flaky is traced first:** a new way in the same doc (`ways 102` (a), the same word). A check that
+  fails only sometimes is traced to its cause before it is run again or its limit loosened. With it, *The whole check
+  before every commit* reads the untracked files that are not ignored too, so a new file is checked before its first
+  commit, passing over a link or a path that no longer exists. A way added.
+- **Working with a peer agent:** a new doc, `ways/peer-working.md` (`ways 103` (a), the same word), with four ways:
+  one writer for each repository; the channel between peers, a folder with one file for each entry, watched by each;
+  a peer's cold read before landing; and pushback is owed. A doc added, with its skill.
+- **Changed:** *The pinned release and the projects on a node*, point 2: on a node whose rules make the shared ways a
+  condition of hosting, the plugin is installed once for the account its agents share, and a frozen archive the
+  decider exempts turns it off; the README's install steps say the same. Each project still turns it on in its own
+  settings, for its clones elsewhere.
+
 ## v0.14.0 (2026-12-11)
 
 - **A node's broker:** a new way in `shared-nodes.md`, *A node's broker* (`ways 85` (a), at his word of 2026-12-11

@@ -61,10 +61,14 @@ The words used here:
 - *Settles:* which release of the ways do the projects on a node run?
 - *Answer:*
   1. The decider's own projects run the pinned release. When a release is taken, the pin moves as the node's rule for
-     releases says, and those projects' plugin is updated in the same step.
-  2. A project another person owns moves at that person's word
+     releases says, and the plugin is updated in the same step.
+  2. Where the node's rules make the shared ways a condition of hosting a project, the plugin is installed once for
+     the account the agents share, so every project there runs the pin. A frozen archive the decider exempts by name
+     turns it off in its own local settings. Each project still turns it on in its own committed settings, for its
+     clones on other machines.
+  3. Elsewhere, a project another person owns moves at that person's word
      ([reviewing-and-landing.md](reviewing-and-landing.md), *When other projects take your work*, point 3).
-  3. A check lists each project on the node with the release it runs, and the local clone's, against the pin.
+  4. A check lists each install on the node with the release it runs, and the local clone's, against the pin.
 - *Why:* two copies with no check drift apart, so the rules file could say one thing and the plugin another.
 - *Serves:* [principles.md](../principles.md), *Write it down, once*
 - *Within:* [shared-nodes.md](shared-nodes.md), *One rules file every agent reads*
