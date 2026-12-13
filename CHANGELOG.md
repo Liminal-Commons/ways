@@ -4,6 +4,18 @@ Each release, newest first. A way removed, or changed so that a project must wor
 way added, a minor; wording and fixes that change no way, a patch. While the repository is private the version stays
 below 1.0.0, and a release that would be major raises the minor number instead.
 
+## v0.15.1 (2026-12-13)
+
+- **The front page, refreshed:** `README.md` now opens with what the ways are and what a person gets from them, shows
+  three of the ways at work (a session without each and with it) and what a session leaves behind, and gives the
+  install as two commands, after a line that says to read what installing brings first (`ways 105` to `ways 108` (a),
+  at his word of 2026-12-13 ~22:43 UTC). *What installing brings into a session* is word for word as it was. Three
+  docs are named to start with, and one table lists every doc with when to read it. The steps that a first install
+  does not need (the clone path, taking a release, a shared machine, an agent of another harness) are lower on the
+  page under headings of their own. *How to read a way* gains four terms: always-on, STATE, harness and pin. Every
+  fact of the page before is kept. No way changes, so this release raises the patch number.
+- **Fixed:** the table of docs lacked `peer-working.md`, added in v0.15.0; it lists all 15 now.
+
 ## v0.15.0 (2026-12-12)
 
 - **A screen is checked by looking at it:** a new way in `checks-before-changes.md` (`ways 101` (a), at his word of
