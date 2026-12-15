@@ -1,8 +1,8 @@
 # Invariants and possibilities
 
 A project's set of what must always hold and what must always stay possible: what it is, which projects keep one, the
-shape of an item, and how designs, briefs and landings are read against it. How to read a way: [the
-README](../README.md).
+shape of an item, and how designs, briefs and landings are read against it. How to read a way:
+[how to read a way](../docs/how-to-read-a-way.md).
 
 *Read when:* starting a project's set, changing an item, or checking work against the set.
 

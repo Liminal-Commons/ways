@@ -127,7 +127,9 @@ CORE = [("ways/alpha.md", "First way"), ("ways/beta.md", "Third way")]
 LENSES = ("ways/beta.md", "A fresh check before a design goes to the person", "The lenses that recur")
 PIECE = ("ways/beta.md", "The brief", "The common rules:")
 
-FILES = {"principles.md": PRINCIPLES, "ways/alpha.md": ALPHA, "ways/beta.md": BETA}
+PLUGIN = '{"name": "ways", "version": "1.2.3"}\n'
+FILES = {"principles.md": PRINCIPLES, "ways/alpha.md": ALPHA, "ways/beta.md": BETA,
+         ".claude-plugin/plugin.json": PLUGIN}
 
 
 def write_product(root, files=None, edits=()):

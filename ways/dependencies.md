@@ -1,7 +1,7 @@
 # Dependencies
 
 When to take a dependency, and how dependencies are kept current. The machine's release waits and fix times are its own
-rules, held in its rules file and cited here. How to read a way: [the README](../README.md).
+rules, held in its rules file and cited here. How to read a way: [how to read a way](../docs/how-to-read-a-way.md).
 
 *Read when:* adding, researching or updating a dependency, an image or a runtime; setting up a project's environment;
 a release or a fix is waiting.

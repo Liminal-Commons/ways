@@ -4,6 +4,40 @@ Each release, newest first. A way removed, or changed so that a project must wor
 way added, a minor; wording and fixes that change no way, a patch. While the repository is private the version stays
 below 1.0.0, and a release that would be major raises the minor number instead.
 
+## v0.17.0 (2026-12-15)
+
+- **Six harnesses, equally supported** (`ways 140` to `ways 144`, at his word of 2026-12-15 ~03:55 UTC): Claude Code,
+  Gemini CLI, Antigravity, Grok Build, Codex and opencode.
+  - **One hook script** (`ways 142`): `bin/ways-hook <harness> <event>` puts the always-on ways in at a session's start,
+    in the form each harness takes. The build makes each harness's package under `harnesses/`, and Claude Code's
+    `hooks/hooks.json`. A package stays inside the ways' clone: link it, never copy it. Claude Code's start hook runs it
+    too, through uv (`uv run --no-project`), so uv must be on the path of the shell that runs the hook. Without it, the
+    start hook falls back to printing `hooks/core.md` and the folder line; the time is not printed. The folder line now
+    reads "The ways folder:" in place of "The ways plugin folder:", since it names the clone for every harness. Each
+    package's `AGENTS.md` links its ways as `../../ways/<doc>.md`, so the links resolve from the package's folder.
+  - **An install page for each,** under `install/`, each with the same five headings, its last, *Tried*, saying what was
+    run. Claude Code is the harness the ways are used in; the other five are read from each harness's docs, not tried
+    (`ways 141` (b), and his ~03:59 word); where a page rests on a fact its harness's docs leave open, it says so.
+  - **The README is short:** what the ways are, the six harnesses, and where to read on. A shared machine and its pin
+    is `install/on-a-node.md`; how to read a way is `docs/how-to-read-a-way.md`, which every way's doc now links; a
+    worked example is `docs/worked-example.md`; the tools are listed in `tools/README.md`.
+- **Changed ways:**
+  - *Read the clock before any stamp:* the person's message time comes from the harness's hook, its session record
+    (`bin/ways-message-time` reads the records it knows), or the person.
+  - *An estimate before, a ledger row after* (`ways 143`): the ledger's columns are `agent_working_min`,
+    `person_messages` and `words_to_person`.
+  - *The pinned release and the projects on a node*, point 5 (`ways 144`): where a harness has no pin of its own, a
+    pin is a tag of the ways' clone, and taking a release is checking out the new tag there.
+- **Tools:** `tools/records/` reads a harness's session records, Claude Code's first, the others left as a seam that
+  the tools name. A reader for Gemini CLI's records, in the design's estimate (about 2 hours), is not built: no harness
+  but Claude Code was tried (his word of 2026-12-15 ~03:59), so the format of the others' session records is
+  unconfirmed. `tools/costs/` reads each model's prices from the project's config (`[prices."<model>"]`) and stops
+  on a model it has no prices for. `tools/costs/refit_ledger.py` refits a ledger's old header to the new columns.
+  `tools/commons/build_rules.py check --clone-tag <tag>` checks a pin held as a tag of the clone.
+- **What a project must do:** add a `[prices."<model>"]` table to its `costs.toml` for each model it uses
+  (`tools/costs/config.example.toml`), and refit its ledger once with `refit_ledger.py`. So this release raises the
+  minor number.
+
 ## v0.16.0 (2026-12-15)
 
 - **What a reflection by four sessions found** (`ways 123` to `ways 132`, at his words of 2026-12-15 ~01:28 to ~02:09

@@ -2,7 +2,7 @@
 
 Sums the last days (seven by default, UTC) from the records Claude Code keeps on this machine:
 - the project's sessions: every session in its transcript folder and the agents they started, at API prices
-  (session_costs.py's prices), with the words Claude wrote the person;
+  (the prices in the config), with the words Claude wrote the person;
 - the account's other use on this machine: the sessions in the other folders the config lists, one total at API
   prices (it draws on the same subscription allowance);
 - money paid: OpenRouter's spend this month and the key's limit, read from the key (it costs nothing); skipped when
@@ -24,61 +24,38 @@ from datetime import datetime, timedelta, timezone
 from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).parent))
-from session_costs import Config, price, process_times, sum_processes, text_of  # noqa: E402
+from session_costs import Config, claude_code, price, process_times, sum_processes  # noqa: E402
 
-PROJECTS = Path.home() / ".claude" / "projects"
+PROJECTS = Path(claude_code.projects_root())
 WEEKDAYS = ("monday", "tuesday", "wednesday", "thursday", "friday", "saturday", "sunday")
 
 
 def transcripts(folder):
-    for p in folder.glob("*.jsonl"):
-        yield p, False
-        sub = p.with_suffix("") / "subagents"
-        for a in sub.glob("agent-*.jsonl"):
-            yield a, True
+    for p in claude_code.session_files(str(folder)):
+        yield Path(p), False
+        for a in claude_code.agent_files(p):
+            yield Path(a), True
 
 
 def processes(folder, since, patterns):
     """The checks' runs and the other processes' times in the project's sessions and their agents since a time."""
     found = []
     for p, _ in transcripts(folder):
-        records = []
-        with open(p, encoding="utf-8") as f:
-            for line in f:
-                try:
-                    r = json.loads(line)
-                except ValueError:
-                    continue
-                if r.get("timestamp", "") >= since:
-                    records.append(r)
+        records = [r for r in claude_code.read_records(p) if r.get("timestamp", "") >= since]
         found.append(process_times(records, patterns))
     return sum_processes(found)
 
 
-def week(folder, since, words=False):
-    """API price and calls since a time, and (for the project's own sessions) the words Claude wrote the person."""
+def week(folder, since, prices, words=False):
+    """API price and calls since a time, and (for the project's own sessions) the words the agent wrote the person."""
     cost, calls, said = 0.0, 0, 0
     for p, is_agent in transcripts(folder):
-        seen = set()
-        with open(p, encoding="utf-8") as f:
-            for line in f:
-                if '"assistant"' not in line:
-                    continue
-                try:
-                    r = json.loads(line)
-                except ValueError:
-                    continue
-                if r.get("type") != "assistant" or r.get("timestamp", "") < since:
-                    continue
-                if words and not is_agent:
-                    said += len(text_of(r).split())
-                m = r.get("message") or {}
-                mid = m.get("id")
-                if not mid or mid in seen or not m.get("usage") or not m.get("model", "").startswith("claude"):
-                    continue
-                seen.add(mid)
-                cost += price(m["model"], m["usage"])[0]
-                calls += 1
+        records = [r for r in claude_code.read_records(p) if r.get("timestamp", "") >= since]
+        if words and not is_agent:
+            said += sum(len(claude_code.assistant_text(r).split()) for r in records)
+        for c in claude_code.model_calls(records):
+            cost += price(c, prices)[0]
+            calls += 1
     return cost, calls, said
 
 
@@ -99,6 +76,7 @@ def folder_named(config, name):
 
 def main(config, days=7):
     patterns = (config.pattern("processes", "checks"), config.pattern("processes", "builds"))
+    prices = config.prices()
     project = folder_named(config, config.get("week", "project_folder", str))
     others = config.get("week", "other_folders", list)
     for o in others:
@@ -117,11 +95,11 @@ def main(config, days=7):
 
     now = datetime.now(timezone.utc)
     since = (now - timedelta(days=days)).strftime("%Y-%m-%dT%H:%M:%S")
-    mine, mycalls, said = week(project, since, words=True)
+    mine, mycalls, said = week(project, since, prices, words=True)
     procs = processes(project, since, patterns)
     checks_h = procs["checks"]["run_s"] / 3600
     others_h = sum(v["run_s"] for k, v in procs.items() if k not in ("checks", "agents", "waits")) / 3600
-    other = sum(week(o, since)[0] for o in others)
+    other = sum(week(o, since, prices)[0] for o in others)
     if key_path:
         paid, limit = openrouter(key_path)
         money = f"OpenRouter ${paid:.2f} (the key's limit ${limit} a month)"
@@ -133,7 +111,7 @@ def main(config, days=7):
     if reset > now:
         reset -= timedelta(days=7)
     since_reset = reset.strftime("%Y-%m-%dT%H:%M:%S")
-    used = week(project, since_reset)[0] + sum(week(o, since_reset)[0] for o in others)
+    used = week(project, since_reset, prices)[0] + sum(week(o, since_reset, prices)[0] for o in others)
     print(f"**Costs (`tools/costs/week.py`, {now:%Y-%m-%d ~%H:%M} UTC, the last {days} days):** the project's sessions "
           f"and their agents about ${mine:,.0f} at API prices ({mycalls:,} model calls), the account's other use on "
           f"this machine about ${other:,.0f}: a measure of the subscription's weekly allowance, not money paid. This "
@@ -142,7 +120,7 @@ def main(config, days=7):
           f"${allowance:,.0f} at API prices that the config sets. Money paid this month: {money}. Time in the "
           f"project's sessions' processes: checks ran about {checks_h:.0f} hours ({procs['checks']['count']:,} runs), "
           f"the other processes about {others_h:.0f} hours (parallel runs overlap; loops that only wait apart). "
-          f"Words Claude wrote the person: about {said:,}.")
+          f"Words the agent wrote the person: about {said:,}.")
 
 
 if __name__ == "__main__":

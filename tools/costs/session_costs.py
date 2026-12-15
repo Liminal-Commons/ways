@@ -3,15 +3,19 @@
 Reads one session's transcript (the .jsonl Claude Code keeps under ~/.claude/projects/<folder>/) and the
 transcripts of the agents it started (<session>/subagents/agent-*.jsonl), and writes one JSON file:
 - totals, by day (UTC) and by model;
-- episodes: from each of the person's messages to their next, with Claude's working time in it, what it cost, the
+- episodes: from each of the person's messages to their next, with the agent's working time in it, what it cost, the
   agents started in it, and how long their next message came after Claude's last word (their time, and time away);
 - agents: each one's description, model, start, running time, tokens and price;
 - compactions: when the context was summarised, and how large it was.
 
-Prices are the Claude API's list prices per million tokens (the claude-api skill, cached 2026-11-03). On a Claude
-subscription these prices measure what the work would cost on the API, and so how much of the subscription's
-allowance it uses; they are not what is paid. Cache writes are priced by their
-time to live (5 minutes: 1.25 times the input price; 1 hour: 2 times), cache reads at the model's read price.
+Prices are the project's own setting: the config's [prices."<model>"] tables, dollars per million tokens (input,
+output, cache_read), the API's list prices. A model with no table is refused with its name; the tool never prices
+one as another. On a Claude subscription these prices measure what the work would cost on the API, and so how much of
+the subscription's allowance it uses; they are not what is paid. Cache writes are priced by their time to live
+(5 minutes: 1.25 times the input price; 1 hour: 2 times), cache reads at the model's read price.
+
+The session's record is read by Claude Code's reader (tools/records/claude_code.py), the one seam for a harness's
+record; no other harness's reader is written yet.
 
 Run, from the ways clone, with:
   uv run --project <ways clone> python -X utf8 -I tools/costs/session_costs.py --config <config.toml>
@@ -33,6 +37,13 @@ import tomllib
 from collections import defaultdict
 from datetime import datetime
 from pathlib import Path
+
+sys.path.insert(0, str(Path(__file__).resolve().parent.parent / "records"))
+import claude_code  # noqa: E402
+
+prompt_kind = claude_code.prompt_kind
+text_of = claude_code.text_of
+
 
 class Config:
     """A project's TOML config. A setting that is asked for and missing is named, and the tool stops."""
@@ -61,6 +72,27 @@ class Config:
             sys.exit(f"the config {self.path}: [{table}] {key} must be {names}, not {type(v).__name__}")
         return v
 
+    def prices(self):
+        """The model prices, {model: (input, output, cache read)}, dollars per million tokens, from the config's
+        [prices."<model>"] tables. None is set: the tool stops, naming the table."""
+        tables = self.raw.get("prices")
+        if not isinstance(tables, dict) or not tables:
+            sys.exit(f"the config {self.path} has no [prices.\"<model>\"] tables: add one for each model used "
+                     f"(config.example.toml says how)")
+        found = {}
+        for model, t in tables.items():
+            if not isinstance(t, dict):
+                sys.exit(f"the config {self.path}: [prices] {model} must be a table with input, output, cache_read")
+            row = []
+            for key in ("input", "output", "cache_read"):
+                v = t.get(key)
+                if isinstance(v, bool) or not isinstance(v, (int, float)):
+                    sys.exit(f"the config {self.path}: [prices.\"{model}\"] {key} must be a number (dollars per "
+                             f"million tokens)")
+                row.append(float(v))
+            found[model] = tuple(row)
+        return found
+
     def pattern(self, table, key):
         """A required setting that is a regular expression, compiled."""
         text = self.get(table, key, str)
@@ -70,13 +102,8 @@ class Config:
             sys.exit(f"the config {self.path}: [{table}] {key} is not a valid regular expression: {e}")
 
 
-# Per million tokens: input, output, cache read. Cache writes follow from input (see above).
-PRICES = {
-    "claude-opus-5-5": (4.00, 20.00, 0.20),
-    "claude-sonnet-5-5": (2.00, 10.00, 0.10),
-    "claude-haiku-5-5": (0.10, 0.50, 0.01),
-    "claude-fable-5-2": (8.00, 40.00, 0.20),
-}
+# Cache writes are priced from the input price: 5 minutes at 1.25 times, 1 hour at 2 times (the Claude API's rule).
+CACHE_WRITE_5M, CACHE_WRITE_1H = 1.25, 2
 WEB_SEARCH_PER_REQUEST = 0.01  # $10 per 1,000 searches
 # A gap between two records longer than this is counted as waiting, not working.
 IDLE_AFTER_S = 600
@@ -86,47 +113,30 @@ def ts(s):
     return datetime.fromisoformat(s.replace("Z", "+00:00"))
 
 
-def price(model, u):
-    """The API price of one response's usage, and its token counts."""
-    pin, pout, pread = PRICES.get(model, PRICES["claude-opus-5-5"])
-    cc = u.get("cache_creation") or {}
-    w5 = cc.get("ephemeral_5m_input_tokens")
-    w1 = cc.get("ephemeral_1h_input_tokens")
-    if w5 is None and w1 is None:
-        w5, w1 = u.get("cache_creation_input_tokens", 0) or 0, 0
-    w5, w1 = w5 or 0, w1 or 0
-    inp = u.get("input_tokens", 0) or 0
-    read = u.get("cache_read_input_tokens", 0) or 0
-    out = u.get("output_tokens", 0) or 0
-    web = ((u.get("server_tool_use") or {}).get("web_search_requests") or 0)
-    cost = (inp * pin + w5 * pin * 1.25 + w1 * pin * 2 + read * pread + out * pout) / 1e6
-    cost += web * WEB_SEARCH_PER_REQUEST
-    return cost, {"input": inp, "cache_write": w5 + w1, "cache_read": read, "output": out}
+def price(call, prices):
+    """The API price of one model call (as the reader gives it), and its token counts. `prices` is the config's
+    {model: (input, output, cache read)} per million tokens; a model not in it stops the tool."""
+    if call["model"] not in prices:
+        sys.exit(f"no price for the model {call['model']}: add a [prices.\"{call['model']}\"] table (input, output, "
+                 f"cache_read, in dollars per million tokens) to the config; this tool never guesses a price")
+    pin, pout, pread = prices[call["model"]]
+    cost = (call["input"] * pin + call["cache_write_5m"] * pin * CACHE_WRITE_5M
+            + call["cache_write_1h"] * pin * CACHE_WRITE_1H + call["cache_read"] * pread
+            + call["output"] * pout) / 1e6
+    cost += call["web_searches"] * WEB_SEARCH_PER_REQUEST
+    return cost, {"input": call["input"], "cache_write": call["cache_write_5m"] + call["cache_write_1h"],
+                  "cache_read": call["cache_read"], "output": call["output"]}
 
 
-def read_calls(path):
-    """Every model call in a transcript, once each (a response is written as several records), and every record's
-    time and kind, in order."""
-    calls = {}
-    records = []
-    with open(path, encoding="utf-8") as f:
-        for line in f:
-            try:
-                r = json.loads(line)
-            except ValueError:
-                continue
-            t = r.get("timestamp")
-            if not t:
-                continue
-            records.append(r)
-            if r.get("type") == "assistant":
-                m = r.get("message") or {}
-                u = m.get("usage")
-                mid = m.get("id") or r.get("requestId")
-                if u and mid and mid not in calls and m.get("model", "").startswith("claude"):
-                    cost, toks = price(m["model"], u)
-                    calls[mid] = {"t": ts(t), "model": m["model"], "cost": cost, **toks}
-    return list(calls.values()), records
+def read_calls(path, prices):
+    """Every model call in a transcript, priced, once each, and every record in order. The record is read by
+    Claude Code's reader (tools/records)."""
+    records = claude_code.read_records(path)
+    calls = []
+    for c in claude_code.model_calls(records):
+        cost, toks = price(c, prices)
+        calls.append({"t": c["t"], "model": c["model"], "cost": cost, **toks})
+    return calls, records
 
 
 def add(acc, c):
@@ -144,24 +154,9 @@ def working_seconds(times):
     """Time spent working among a run of record times: gaps up to IDLE_AFTER_S count, longer ones do not."""
     times = sorted(times)
     return sum(min((b - a).total_seconds(), IDLE_AFTER_S) for a, b in zip(times, times[1:])
+
+
                if (b - a).total_seconds() <= IDLE_AFTER_S)
-
-
-def prompt_kind(r):
-    if r.get("type") != "user":
-        return None
-    o = r.get("origin")
-    if isinstance(o, dict) and o.get("kind") in ("human", "task-notification", "peer"):
-        return o["kind"]
-    return None
-
-
-def text_of(r):
-    c = (r.get("message") or {}).get("content")
-    if isinstance(c, list):
-        c = " ".join(b.get("text", "") for b in c if isinstance(b, dict) and b.get("type") == "text")
-    return " ".join((c or "").split())
-
 
 # What a process is, by its tool and command (the time tracked includes checks and other processes). Which commands
 # are checks and which are builds is the project's: its config's [processes] checks and builds.
@@ -269,15 +264,16 @@ def sum_processes(many):
 
 def main(config, session_path, out_path, window=None):
     patterns = (config.pattern("processes", "checks"), config.pattern("processes", "builds"))
+    prices = config.prices()
     session_path = Path(session_path)
-    calls, records = read_calls(session_path)
+    calls, records = read_calls(session_path, prices)
     end = max(ts(r["timestamp"]) for r in records)
 
     # Agents: one transcript each, with its meta file.
     agents = []
-    sub = session_path.with_suffix("") / "subagents"
-    for p in sorted(sub.glob("agent-*.jsonl")):
-        acalls, arecs = read_calls(p)
+    agent_paths = [Path(a) for a in claude_code.agent_files(str(session_path))]
+    for p in agent_paths:
+        acalls, arecs = read_calls(p, prices)
         if not arecs:
             continue
         meta = {}
@@ -320,11 +316,11 @@ def main(config, session_path, out_path, window=None):
             for k in aacc:
                 aacc[k] += a[k]
         episodes.append({
-            "from": t0, "to": t1, "his_words": text[:160], "his_word_count": len(text.split()),
-            "claude_words_to_him": said,
-            "claude_working_s": working_seconds(rtimes),
-            "claude_last_word": last_claude,
-            "his_next_after_s": (t1 - last_claude).total_seconds() if i + 1 < len(prompts) else None,
+            "from": t0, "to": t1, "person_words": text[:160], "person_word_count": len(text.split()),
+            "words_to_person": said,
+            "agent_working_s": working_seconds(rtimes),
+            "agent_last_word": last_claude,
+            "person_next_after_s": (t1 - last_claude).total_seconds() if i + 1 < len(prompts) else None,
             "claude": acc, "agents": aacc, "agents_started": len(eagents),
             "cost": acc["cost"] + aacc["cost"],
         })
@@ -335,8 +331,8 @@ def main(config, session_path, out_path, window=None):
     for c in calls:
         add(by_day[c["t"].date().isoformat()]["claude"], c)
         add(by_model[c["model"]], c)
-    for p in sorted(sub.glob("agent-*.jsonl")):
-        for c in read_calls(p)[0]:
+    for p in agent_paths:
+        for c in read_calls(p, prices)[0]:
             add(by_day[c["t"].date().isoformat()]["agents"], c)
             add(by_model[c["model"]], c)
 
@@ -353,9 +349,9 @@ def main(config, session_path, out_path, window=None):
             agents_total[k] += a[k]
     out = {
         "session": session_path.stem, "from": min(ts(r["timestamp"]) for r in records), "to": end,
-        "prices_per_million": PRICES, "idle_after_s": IDLE_AFTER_S,
+        "prices_per_million": prices, "idle_after_s": IDLE_AFTER_S,
         "claude": session, "agents_total": agents_total, "agent_count": len(agents),
-        "claude_working_s": working_seconds([ts(r["timestamp"]) for r in records]),
+        "agent_working_s": working_seconds([ts(r["timestamp"]) for r in records]),
         "by_day": by_day, "by_model": by_model, "episodes": episodes, "agents": agents,
         "compactions": compactions,
         "processes": {"claude": process_times(records, patterns),
@@ -378,11 +374,11 @@ def main(config, session_path, out_path, window=None):
         said = sum(len(text_of(r).split()) for r in inw if r.get("type") == "assistant")
         procs = {"claude": process_times(records, patterns, w0, w1),
                  "agents": sum_processes(a["processes"] for a in pagents)}
-        out["window"] = {"from": w0, "to": w1, "claude_working_s": working_seconds(rtimes),
-                         "agents": len(pagents), "his_messages": his, "claude_words_to_him": said,
+        out["window"] = {"from": w0, "to": w1, "agent_working_s": working_seconds(rtimes),
+                         "agents": len(pagents), "person_messages": his, "words_to_person": said,
                          "processes": procs, **piece}
         checks = (procs["claude"]["checks"]["run_s"] + procs["agents"]["checks"]["run_s"]) / 60
-        print(f"window: ${piece['cost']:.2f}, {len(pagents)} agents, Claude working "
+        print(f"window: ${piece['cost']:.2f}, {len(pagents)} agents, agent working "
               f"{working_seconds(rtimes) / 60:.0f} min, checks {checks:.0f} min, messages from the person {his}, "
               f"words to the person {said}")
     Path(out_path).write_text(json.dumps(out, indent=1, default=str) + "\n", encoding="utf-8", newline="\n")

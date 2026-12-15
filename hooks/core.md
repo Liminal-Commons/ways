@@ -48,10 +48,9 @@ At most about 200 words. Put the detail in the docs and their pages
 
 ## Read the clock before any stamp (ways/working-with-a-person.md)
 
-Run `date -u +%H:%M` in the same step that writes a time; never write one from memory. The time of the
-person's message comes from the session's transcript (`~/.claude/projects/<workspace>/<session>.jsonl`, each
-message's `timestamp`): `bin/ways-message-time "<a phrase of it>"` prints it. The plugin also prints the time with
-each message; read it there.
+Run `date -u +%H:%M` in the same step that writes a time; never write one from memory. The time is for
+the next session's trust. The person's message time comes from the harness's hook, its session record
+(`bin/ways-message-time "<a phrase>"` reads the records it knows), or the person.
 
 ## Read the machine's rules first (ways/checks-before-changes.md)
 
@@ -71,27 +70,31 @@ each message; read it there.
 
 ## When to read which doc
 
-At each moment below, read the doc named before acting (`ways:<name>` is `ways/<name>.md`, and `ways:principles` is
-`principles.md`), or in Claude Code load its skill. `index.md`, at the folder's root, lists every way by moment and
-question.
+At each moment below, read the doc named before acting. Where the harness has skills, `ways:<name>` loads the same doc.
+`index.md`, at the folder's root, lists every way by moment and question.
 
-- `ways:checks-before-changes`: changing code, a contract or a check; running checks; a screen people see; a flaky
-  check...
-- `ways:decisions-and-designs`: putting a choice or design to the person, recording their word, or a review page.
-- `ways:delegating`: handing work to an agent, writing its brief, or setting up its worktree.
-- `ways:dependencies`: adding, researching or updating a dependency, an image or a runtime; setting up a project's
-  environment...
-- `ways:invariants-and-possibilities`: starting a project's set, changing an item, or checking work against the set.
-- `ways:law-and-regulation`: making what others use or holds their data, a design changing that, or a frame's review.
-- `ways:learning`: a trial or reflection, making or reusing, splitting a piece, moving work to a cheaper rung.
-- `ways:peer-working`: peer agents, or several sessions for one person; passing a repository's writing; writing to a
-  peer.
-- `ways:reviewing-and-landing`: checking a design for the person, taking in an agent's work, landing, committing,
-  pushing or releasing.
-- `ways:shared-nodes`: a shared machine, its owners, its rules or its traces.
-- `ways:the-record`: updating a project's STATE, recording what should outlive the session, or changing a way.
-- `ways:time-and-cost`: estimating a piece, recording its cost, spending money, or ending a conversation.
-- `ways:working-with-a-person`: answering, messaging or quoting the person, stamping a time, a design question, or what
-  goes live.
-- `ways:writing`: writing any doc, comment, commit message or page.
-- `ways:principles`: a design needs a judgment of how, a second way, or a reason for a way.
+- `ways/checks-before-changes.md` (`ways:checks-before-changes`): changing code, a contract or a check; running checks;
+  a screen people see; a...
+- `ways/decisions-and-designs.md` (`ways:decisions-and-designs`): putting a choice or design to the person, recording
+  their word, or a review...
+- `ways/delegating.md` (`ways:delegating`): handing work to an agent, writing its brief, or setting up its worktree.
+- `ways/dependencies.md` (`ways:dependencies`): adding, researching or updating a dependency, an image or a runtime;
+  setting up a...
+- `ways/invariants-and-possibilities.md` (`ways:invariants-and-possibilities`): starting a project's set, changing an
+  item, or checking work against the set.
+- `ways/law-and-regulation.md` (`ways:law-and-regulation`): making what others use or holds their data, a design
+  changing that, or a...
+- `ways/learning.md` (`ways:learning`): a trial or reflection, making or reusing, splitting a piece, moving work to a...
+- `ways/peer-working.md` (`ways:peer-working`): peer agents, or several sessions for one person; passing a repository's
+  writing; writing to...
+- `ways/reviewing-and-landing.md` (`ways:reviewing-and-landing`): checking a design for the person, taking in an agent's
+  work, landing, committing, pushing...
+- `ways/shared-nodes.md` (`ways:shared-nodes`): a shared machine, its owners, its rules or its traces.
+- `ways/the-record.md` (`ways:the-record`): updating a project's STATE, recording what should outlive the session, or
+  changing a way.
+- `ways/time-and-cost.md` (`ways:time-and-cost`): estimating a piece, recording its cost, spending money, or ending a
+  conversation.
+- `ways/working-with-a-person.md` (`ways:working-with-a-person`): answering, messaging or quoting the person, stamping a
+  time, a design question, or what...
+- `ways/writing.md` (`ways:writing`): writing any doc, comment, commit message or page.
+- `principles.md` (`ways:principles`): a design needs a judgment of how, a second way, or a reason for...

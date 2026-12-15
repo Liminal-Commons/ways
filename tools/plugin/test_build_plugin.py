@@ -36,8 +36,11 @@ class Case(unittest.TestCase):
 class BuildTest(Case):
     def test_it_writes_every_file_once_and_then_finds_them_current(self):
         root, stale = self.build()
-        self.assertEqual(sorted(stale), ["agents/fresh-check.md", "agents/piece.md", "hooks/core.md", "index.md",
-                                         "skills/alpha/SKILL.md", "skills/beta/SKILL.md", "skills/principles/SKILL.md"])
+        own = ["agents/fresh-check.md", "agents/piece.md", "hooks/core.md", "hooks/hooks.json", "index.md",
+               "skills/alpha/SKILL.md", "skills/beta/SKILL.md", "skills/principles/SKILL.md"]
+        self.assertEqual(sorted(p for p in stale if not p.startswith("harnesses/")), own)
+        self.assertEqual(sorted({p.split("/")[1] for p in stale if p.startswith("harnesses/")}),
+                         ["antigravity", "codex", "gemini-cli", "grok-build", "opencode"])
         self.assertEqual(build_plugin.stale_files(root), [])
 
     def test_a_changed_doc_makes_its_files_stale_until_built_again(self):
@@ -45,7 +48,9 @@ class BuildTest(Case):
         (root / "ways/alpha.md").write_bytes(fx.ALPHA.replace("starting the first kind", "beginning the first kind")
                                              .encode("utf-8"))
         stale = build_plugin.stale_files(root)
-        self.assertEqual(sorted(stale), ["index.md", "skills/alpha/SKILL.md"])
+        self.assertEqual(sorted(p for p in stale if not p.startswith("harnesses/")),
+                         ["index.md", "skills/alpha/SKILL.md"])
+        self.assertIn("harnesses/gemini-cli/skills/alpha/SKILL.md", stale)
         build_plugin.stale_files(root, write=True)
         self.assertEqual(build_plugin.stale_files(root), [])
 
@@ -158,13 +163,13 @@ class CoreTest(Case):
         self.assertLess(text.index("The frame"), text.index("## First way"))
         self.assertLess(text.index("## Third way"), text.index("## When to read which doc"))
 
-    def test_the_short_index_cuts_each_read_when_line_to_16_words(self):
+    def test_the_short_index_names_each_doc_by_path_and_skill_and_cuts_its_read_when_line_to_14_words(self):
         root, _ = self.build()
         text = self.text(root, "hooks/core.md")
-        self.assertIn("- `ways:alpha`: the work touches alpha matters, which are many and varied, and which a session"
-                      " meets often...", text)
-        self.assertIn("- `ways:beta`: the work touches beta matters.", text)
-        self.assertIn("- `ways:principles`: a design or a change needs a judgment of how.", text)
+        self.assertIn("- `ways/alpha.md` (`ways:alpha`): the work touches alpha matters, which are many and varied, "
+                      "and which a session...", text)
+        self.assertIn("- `ways/beta.md` (`ways:beta`): the work touches beta matters.", text)
+        self.assertIn("- `principles.md` (`ways:principles`): a design or a change needs a judgment of how.", text)
 
     def test_a_core_way_that_is_not_there_is_refused_by_name(self):
         with mock.patch.object(build_plugin, "CORE", [("ways/alpha.md", "No such way")]):

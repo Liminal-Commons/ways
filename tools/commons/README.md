@@ -119,12 +119,17 @@ does not change the exit code the three tests give (exit 8 comes last in the ord
   "NOT at the pin". Paths are compared without regard to case or slash, so `c:\home\shop` and `C:/Home/Shop/` are
   one project, listed once with each commit it is recorded at. A plugin installed for the whole user is listed as
   "(user-wide install)". It does not judge whose project it is: a difference in another owner's project is theirs.
+- **A pin that is a tag of the clone.** For a harness with no pin of its own (taking a release is checking out the
+  new tag in the node's clone, `ways 144`), `--clone-tag <tag>` (repeatable) reads the commit that tag names in the
+  ways' clone and marks it "at the pin" or "NOT at the pin". With `--clone-tag` and no `--plugins`, the plugin record
+  is not read. The listing says which it read: "pin read from Claude Code's record of installed plugins" or "pin read
+  from tags of the ways' clone". A tag the clone lacks fails with exit 9.
 - **The shape expected.** An object with a `plugins` object; each key starting `ways@` holds a list of objects with a
   `gitCommitSha`, a `scope` and, for scope `project`, a `projectPath`. A record that is missing, not JSON or of another
   shape fails with exit 8 and says why, rather than passing.
 
 Its limits: it reads what is installed, not what a running session loaded. A session started before an update runs
-the old release until it starts again. An agent of another harness reads the clone, which the first line covers. The
+the old release until it starts again. A harness with no plugin is checked by `--clone-tag`. The
 record is Claude Code's own file, not a promise of its format; if its format changes, the check fails loudly.
 
 `deploy`, in order:
@@ -154,6 +159,7 @@ record is Claude Code's own file, not a promise of its format; if its format cha
 | 6 | deploy: the node's repository is not clean |
 | 7 | deploy: the target was edited by hand and `--force` was not given |
 | 8 | check: the record of installed plugins cannot be read or is not in the shape expected |
+| 9 | check: a `--clone-tag` names no tag of the ways' clone |
 
 ## Tests
 

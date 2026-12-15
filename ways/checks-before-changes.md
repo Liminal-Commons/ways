@@ -3,7 +3,7 @@
 What a session reads before it changes anything, the order of shape, check and code, and what counts as checked.
 Dependencies have their own doc, [dependencies.md](dependencies.md); a shared node's ways are
 [shared-nodes.md](shared-nodes.md); landing work is [reviewing-and-landing.md](reviewing-and-landing.md).
-How to read a way: [the README](../README.md).
+How to read a way: [how to read a way](../docs/how-to-read-a-way.md).
 
 *Read when:* changing code, a contract or a check; running checks; a screen people see; a flaky check; what runs, a
 secret or a key; a shared machine; Windows.

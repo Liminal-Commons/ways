@@ -2,7 +2,7 @@
 
 How the work learns: trials, where a change lands, how work moves down the cost-capability ladder, and what to make when
 something is needed. The principles behind them are [principles.md](../principles.md), which this doc practises and does
-not restate. How to read a way: [the README](../README.md).
+not restate. How to read a way: [how to read a way](../docs/how-to-read-a-way.md).
 
 *Read when:* a trial or reflection, making or reusing, splitting a piece, moving work to a cheaper rung.
 

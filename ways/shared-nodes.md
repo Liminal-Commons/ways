@@ -5,7 +5,7 @@ file takes in general words, each with its reason; how a node keeps each (its pa
 own, held beside the way in its own rules. Five more ways hold on any machine, shared or not, and sit in the docs
 nearest their moment: [dependencies.md](dependencies.md), *Each project's environment its own* and *A release waits,
 and a fix has a due date*; [checks-before-changes.md](checks-before-changes.md), *What runs: pinned, and bound close*,
-*Secrets* and *Post-quantum keys*. How to read a way: [the README](../README.md).
+*Secrets* and *Post-quantum keys*. How to read a way: [how to read a way](../docs/how-to-read-a-way.md).
 
 *Read when:* a shared machine, its owners, its rules or its traces.
 
@@ -69,6 +69,8 @@ The words used here:
   3. Elsewhere, a project another person owns moves at that person's word
      ([reviewing-and-landing.md](reviewing-and-landing.md), *When other projects take your work*, point 3).
   4. A check lists each install on the node with the release it runs, and the local clone's, against the pin.
+  5. Where a harness has no pin of its own, a pin is a tag of the ways' clone: taking a release is checking out the
+     new tag there.
 - *Why:* two copies with no check drift apart, so the rules file could say one thing and the plugin another.
 - *Serves:* [principles.md](../principles.md), *Write it down, once*
 - *Within:* [shared-nodes.md](shared-nodes.md), *One rules file every agent reads*

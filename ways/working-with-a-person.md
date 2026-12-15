@@ -2,7 +2,7 @@
 
 How a session works with the person it serves: how it listens, answers and writes to them. How a choice is put to them
 and their word recorded is [decisions-and-designs.md](decisions-and-designs.md); what it costs them,
-[time-and-cost.md](time-and-cost.md). How to read a way: [the README](../README.md), *How to read a way*.
+[time-and-cost.md](time-and-cost.md). How to read a way: [how to read a way](../docs/how-to-read-a-way.md).
 
 *Read when:* answering, messaging or quoting the person, stamping a time, a design question, or what goes live.
 
@@ -23,10 +23,9 @@ and their word recorded is [decisions-and-designs.md](decisions-and-designs.md);
 
 - *When:* about to write a time or a date
 - *Settles:* where does a time I write come from?
-- *Answer:* Run `date -u +%H:%M` in the same step that writes a time; never write one from memory. The time of the
-  person's message comes from the session's transcript (`~/.claude/projects/<workspace>/<session>.jsonl`, each
-  message's `timestamp`): `bin/ways-message-time "<a phrase of it>"` prints it. The plugin also prints the time with
-  each message; read it there.
+- *Answer:* Run `date -u +%H:%M` in the same step that writes a time; never write one from memory. The time is for
+  the next session's trust. The person's message time comes from the harness's hook, its session record
+  (`bin/ways-message-time "<a phrase>"` reads the records it knows), or the person.
 - *Why:* estimates drift, both ways, by up to 45 minutes; stamps written ahead of the clock were each mended or caught.
 - *Serves:* [principles.md](../principles.md), *Claim only what was checked*
 - *Within:* [working-with-a-person.md](working-with-a-person.md), *Their words, exactly*

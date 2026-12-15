@@ -1,8 +1,8 @@
 # Writing
 
 How anything here, in a project's docs, in code comments, in commit messages or to the person, is written. How a message
-to the person is shaped is [working-with-a-person.md](working-with-a-person.md), *Messages*. How to read a way: [the
-README](../README.md).
+to the person is shaped is [working-with-a-person.md](working-with-a-person.md), *Messages*. How to read a way:
+[how to read a way](../docs/how-to-read-a-way.md).
 
 *Read when:* writing any doc, comment, commit message or page.
 

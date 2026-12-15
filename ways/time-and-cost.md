@@ -1,8 +1,8 @@
 # Time and cost
 
-What the work spends, how it is tracked, and how it is managed. Decided 2026-12-08, from a measure of what one
-project's sessions spent and what that gave (its working name: value for resources). How to read a way: [the
-README](../README.md).
+What the work spends, how it is tracked, and how it is managed. Decided 2026-12-08, from a measure of what one project's
+sessions spent and what that gave (its working name: value for resources). How to read a way:
+[how to read a way](../docs/how-to-read-a-way.md).
 
 *Read when:* estimating a piece, recording its cost, spending money, or ending a conversation.
 
@@ -45,8 +45,8 @@ README](../README.md).
      session's transcript and its agents'
      (`tools/costs/session_costs.py <session.jsonl> <out.json> <from> <to>`). The checks' and other processes' run
      times count.
-  3. Columns: `piece`, `from_utc`, `to_utc`, `rung`, `models`, `claude_working_min`, `checks_min`,
-     `other_processes_min`, `agents`, `api_usd`, `paid_usd`, `his_messages`, `words_to_him`, `estimate`, `gave`.
+  3. Columns: `piece`, `from_utc`, `to_utc`, `rung`, `models`, `agent_working_min`, `checks_min`,
+     `other_processes_min`, `agents`, `api_usd`, `paid_usd`, `person_messages`, `words_to_person`, `estimate`, `gave`.
   4. At each STATE update: the week's Costs paragraph in section 5, from `tools/costs/week.py`.
 - *Why:* the estimate sits beside the actual, so estimates get better.
 - *Serves:* [principles.md](../principles.md), *Spend in proportion*

@@ -1,8 +1,10 @@
 # The message time
 
-A small command-line tool that prints the UTC time of the person's message that holds a phrase, from Claude Code's
-session transcripts. It uses only the Python standard library, reads transcripts and never writes. A way is recorded
-with the person's own words and the clock before any stamp
+A small command-line tool that prints the UTC time of the person's message that holds a phrase, from the harness's
+session record. The record read now is Claude Code's, through its reader
+([records/claude_code.py](../records/claude_code.py)); another harness's reader comes when a project uses that harness
+and its record's format is confirmed. It uses only the Python standard library, reads transcripts and never writes. A
+way is recorded with the person's own words and the clock before any stamp
 ([working-with-a-person.md](../../ways/working-with-a-person.md)); this is how a session finds when a message was
 sent, instead of guessing the time.
 

@@ -2,7 +2,8 @@
 
 How a choice is put to the person, and how their word is recorded. Where it is recorded is
 [the-record.md](the-record.md); the checks a design passes before it goes to them are
-[reviewing-and-landing.md](reviewing-and-landing.md). How to read a way: [the README](../README.md).
+[reviewing-and-landing.md](reviewing-and-landing.md). How to read a way:
+[how to read a way](../docs/how-to-read-a-way.md).
 
 *Read when:* putting a choice or design to the person, recording their word, or a review page.
 

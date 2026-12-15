@@ -5,7 +5,7 @@
         "hooks": [
           {
             "type": "command",
-            "command": "cat \"${CLAUDE_PLUGIN_ROOT}/hooks/core.md\"; printf '\\nThe ways plugin folder: %s (its docs in ways/, its commands in bin/)\\n' \"${CLAUDE_PLUGIN_ROOT}\""
+            "command": "uv run --no-project python -X utf8 -I \"${CLAUDE_PLUGIN_ROOT}/bin/ways-hook\" claude-code session-start || { cat \"${CLAUDE_PLUGIN_ROOT}/hooks/core.md\"; printf '\\nThe ways folder: %s (its docs in ways/, its commands in bin/)\\n' \"${CLAUDE_PLUGIN_ROOT}\"; }"
           }
         ]
       }
@@ -15,7 +15,7 @@
         "hooks": [
           {
             "type": "command",
-            "command": "date -u +'The time now: %Y-%m-%d %H:%M UTC'"
+            "command": "uv run --no-project python -X utf8 -I \"${CLAUDE_PLUGIN_ROOT}/bin/ways-hook\" claude-code prompt"
           }
         ]
       }

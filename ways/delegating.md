@@ -1,7 +1,8 @@
 # Delegating to agents
 
 When a session hands work to an agent, where the agent works, what its brief says, and what it reports. Taking its work
-in is [reviewing-and-landing.md](reviewing-and-landing.md). How to read a way: [the README](../README.md).
+in is [reviewing-and-landing.md](reviewing-and-landing.md). How to read a way:
+[how to read a way](../docs/how-to-read-a-way.md).
 
 *Read when:* handing work to an agent, writing its brief, or setting up its worktree.
 

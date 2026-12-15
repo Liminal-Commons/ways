@@ -21,77 +21,25 @@ Standard library only. --transcripts <folder> reads the *.jsonl files in a folde
 """
 
 import argparse
-import datetime
-import glob
 import json
 import os
-import re
 import sys
 
-SKIPPED_STARTS = ("<system-reminder>", "<task-notification>", "<local-command", "<command-", "[SYSTEM NOTIFICATION")
 SHOWN = 70
 
+# The one seam for a harness's record (tools/records). Only Claude Code's reader is written; another harness's comes
+# when a project uses that harness and its record's format has been seen.
+sys.path.insert(0, os.path.join(os.path.dirname(os.path.abspath(__file__)), os.pardir, "records"))
+import claude_code  # noqa: E402
 
-def encode(path, everything=False):
-    """The folder name Claude Code gives a project's transcripts: ":", "\\" and "/" become "-".
-
-    With everything, each character other than a letter, a digit or "-" becomes "-", which is what Claude Code does
-    to a path holding a "." or a space.
-    """
-    if everything:
-        return re.sub(r"[^A-Za-z0-9-]", "-", path)
-    return re.sub(r"[:\\/]", "-", path)
-
-
-def project_folder(project, root):
-    """The transcripts folder of a project under root, found without regard to case; None when there is none.
-
-    The folder as given is tried, and then its real path (a short Windows name, or a link, resolved).
-    """
-    wanted = set()
-    for path in (project, os.path.realpath(project)):
-        wanted.update((encode(path).lower(), encode(path, everything=True).lower()))
-    if not os.path.isdir(root):
-        return None
-    for name in sorted(os.listdir(root)):
-        if name.lower() in wanted and os.path.isdir(os.path.join(root, name)):
-            return os.path.join(root, name)
-    return None
+encode = claude_code.encode
+project_folder = claude_code.project_folder
+person_text = claude_code.person_text
+utc = claude_code.utc
 
 
 def squash(text):
     return " ".join(text.split())
-
-
-def person_text(record):
-    """The text of a person's message in a transcript record, or None when the record is not one."""
-    if record.get("type") != "user" or record.get("isMeta") or record.get("isCompactSummary"):
-        return None
-    message = record.get("message")
-    if not isinstance(message, dict):
-        return None
-    content = message.get("content")
-    if isinstance(content, str):
-        parts = [content]
-    elif isinstance(content, list):
-        parts = [p.get("text") for p in content if isinstance(p, dict) and p.get("type") == "text"]
-    else:
-        return None
-    kept = [p for p in parts if isinstance(p, str) and not p.lstrip().startswith(SKIPPED_STARTS)]
-    return "\n".join(kept) if kept else None
-
-
-def utc(stamp):
-    """A transcript's ISO timestamp as an aware UTC datetime, or None."""
-    if not isinstance(stamp, str):
-        return None
-    try:
-        moment = datetime.datetime.fromisoformat(stamp.replace("Z", "+00:00"))
-    except ValueError:
-        return None
-    if moment.tzinfo is None:
-        moment = moment.replace(tzinfo=datetime.timezone.utc)
-    return moment.astimezone(datetime.timezone.utc)
 
 
 def matches(path, phrase):
@@ -135,12 +83,12 @@ def main(argv=None):
         folder = args.transcripts
     else:
         project = os.path.abspath(args.project or os.getcwd())
-        folder = project_folder(project, os.path.join(os.path.expanduser("~"), ".claude", "projects"))
+        folder = project_folder(project, claude_code.projects_root())
         if folder is None:
             print("message_time.py: no transcripts folder for %s (looked for %s)" % (project, encode(project)),
                   file=sys.stderr)
             return 2
-    files = sorted(glob.glob(os.path.join(glob.escape(folder), "*.jsonl")), key=os.path.getmtime)
+    files = claude_code.session_files(folder)
     if not files:
         print("message_time.py: no transcripts in %s" % folder, file=sys.stderr)
         return 2

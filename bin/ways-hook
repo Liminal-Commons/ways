@@ -1,0 +1,111 @@
+#!/usr/bin/env python3
+"""Print what the ways put into a session for one harness: its always-on core at the start, or the time on each prompt.
+
+Usage: ways-hook <harness> <event>
+  harness: claude-code, codex, opencode, gemini-cli, antigravity or grok-build
+  event:   session-start (the core) or prompt (the time)
+
+Run through uv, as the tools are, from the plugin's or extension's hooks config:
+    uv run --no-project python -X utf8 -I <folder>/bin/ways-hook <harness> <event>
+
+Each harness takes the text in its own form (the one script for all six is ways 142 (a)):
+- claude-code, codex, opencode: plain text on standard output.
+- gemini-cli: JSON, hookSpecificOutput.additionalContext (SessionStart and BeforeAgent).
+- antigravity: JSON, injectSteps[].systemMessage, on PreInvocation only. That hook fires before every model call, so the
+  time is printed once a prompt: the prompt's text (lastUserInput, read from standard input) is kept in a file in the
+  temporary folder, and a call with the same text prints nothing. The narrowest reading where the design is silent: an
+  identical prompt sent twice in a row is stamped once, and two sessions at once share the file.
+- grok-build: JSON, additional_context, on sessionStart only (no hook of its carries context on each prompt).
+"""
+
+import hashlib
+import json
+import sys
+import tempfile
+from datetime import datetime, timezone
+from pathlib import Path
+
+ROOT = Path(__file__).resolve().parents[1]
+
+# What each harness takes: the form of its text, and the events it has a hook for.
+HARNESSES = {
+    "claude-code": ("text", ("session-start", "prompt")),
+    "codex": ("text", ("session-start", "prompt")),
+    "opencode": ("text", ("session-start", "prompt")),
+    "gemini-cli": ("gemini", ("session-start", "prompt")),
+    "antigravity": ("antigravity", ("prompt",)),
+    "grok-build": ("grok", ("session-start",)),
+}
+GEMINI_EVENTS = {"session-start": "SessionStart", "prompt": "BeforeAgent"}
+
+
+def core_text(root):
+    core = (root / "hooks" / "core.md").read_text(encoding="utf-8")
+    return f"{core}\nThe ways folder: {root} (its docs in ways/, its commands in bin/)\n"
+
+
+def time_text(now):
+    return f"The time now: {now:%Y-%m-%d %H:%M} UTC\n"
+
+
+def seen_before(prompt, folder):
+    """Whether this prompt's text was the last one stamped; either way, it is kept as the last."""
+    mark = Path(folder) / "ways-hook-antigravity-last"
+    key = hashlib.sha256(prompt.encode("utf-8")).hexdigest()
+    try:
+        same = mark.read_text(encoding="ascii") == key
+    except OSError:
+        same = False
+    if not same:
+        mark.write_text(key, encoding="ascii")
+    return same
+
+
+def prompt_of(stdin_text):
+    """The prompt's text from Antigravity's JSON on standard input, or None where there is none to read."""
+    try:
+        data = json.loads(stdin_text)
+    except ValueError:
+        return None
+    value = data.get("lastUserInput") if isinstance(data, dict) else None
+    return value if isinstance(value, str) and value else None
+
+
+def render(harness, event, root, now, stdin_text="", folder=None):
+    """The text to print, or "" for nothing. Raises ValueError for a harness or event it has no form for."""
+    if harness not in HARNESSES:
+        raise ValueError(f"unknown harness '{harness}'; one of: {', '.join(HARNESSES)}")
+    form, events = HARNESSES[harness]
+    if event not in events:
+        raise ValueError(f"{harness} has no hook for '{event}'; it has: {', '.join(events)}")
+    text = core_text(root) if event == "session-start" else time_text(now)
+    if form == "text":
+        return text
+    if form == "gemini":
+        return json.dumps({"hookSpecificOutput": {"hookEventName": GEMINI_EVENTS[event], "additionalContext": text}})
+    if form == "grok":
+        return json.dumps({"additional_context": text})
+    prompt = prompt_of(stdin_text)
+    if prompt is not None and seen_before(prompt, folder or tempfile.gettempdir()):
+        return json.dumps({})
+    return json.dumps({"injectSteps": [{"systemMessage": text}]})
+
+
+def main(argv=None):
+    args = sys.argv[1:] if argv is None else argv
+    if len(args) != 2:
+        sys.exit(__doc__)
+    harness, event = args
+    stdin_text = ""
+    if harness == "antigravity" and not sys.stdin.isatty():
+        stdin_text = sys.stdin.read()
+    try:
+        out = render(harness, event, ROOT, datetime.now(timezone.utc), stdin_text)
+    except ValueError as error:
+        sys.exit(f"ways-hook: {error}")
+    sys.stdout.reconfigure(encoding="utf-8", newline="\n")
+    sys.stdout.write(out)
+
+
+if __name__ == "__main__":
+    main()

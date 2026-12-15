@@ -1,7 +1,8 @@
 # The record
 
 Where each fact is kept, so that work survives a session's end and two places never disagree. How the person's word is
-put and recorded is [decisions-and-designs.md](decisions-and-designs.md). How to read a way: [the README](../README.md).
+put and recorded is [decisions-and-designs.md](decisions-and-designs.md). How to read a way:
+[how to read a way](../docs/how-to-read-a-way.md).
 
 *Read when:* updating a project's STATE, recording what should outlive the session, or changing a way.
 

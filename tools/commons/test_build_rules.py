@@ -378,6 +378,48 @@ class ListingTests(CheckHelpers):
         self.assertEqual(self.check(out, plugins=os.path.join(self.tmp, "none.json"))[0], 4)
 
 
+class CloneTagTests(CheckHelpers):
+    """A pin that is a tag of the ways' clone, for a harness with no pin of its own."""
+
+    def tagged(self, *tags):
+        args = []
+        for t in tags:
+            args += ["--clone-tag", t]
+        return run("check", self.built(), *self.base(*args))
+
+    def test_a_tag_at_the_pin_and_one_not_and_which_was_read(self):
+        self.commit(self.ways, {"ways/more.md": "# More\n"})
+        self.git(self.ways, "tag", "v2")
+        code, so, se = self.tagged("v1", "v2")
+        self.assertEqual(code, 0, se)
+        self.assertIn("pin read from tags of the ways' clone", so)
+        self.assertIn(f"tag v1: ways {self.pin_commit[:7]}, at the pin", so)
+        self.assertIn("tag v2: ways", so)
+        self.assertIn("NOT at the pin", so)
+
+    def test_with_a_tag_and_no_plugins_the_plugin_record_is_not_read(self):
+        code, so, _ = self.tagged("v1")
+        self.assertEqual(code, 0)
+        self.assertNotIn("installed plugins", so)
+
+    def test_with_a_tag_and_plugins_both_are_read(self):
+        record = self.record({"ways@liminal-commons": [self.at("E:\\work\\site", self.pin_commit)]})
+        code, so, _ = run("check", self.built(), *self.base("--plugins", record, "--clone-tag", "v1"))
+        self.assertEqual(code, 0)
+        self.assertIn("installed plugins", so)
+        self.assertIn("tag v1:", so)
+
+    def test_a_tag_the_clone_lacks_is_9(self):
+        code, _, se = self.tagged("nope")
+        self.assertEqual(code, 9)
+        self.assertIn("no tag nope", se)
+
+    def test_the_plugin_record_is_the_default_and_says_so(self):
+        code, so, _ = self.check(self.built())
+        self.assertEqual(code, 0)
+        self.assertIn("pin read from Claude Code's record of installed plugins", so)
+
+
 class DeployTests(Fixture):
     def test_dry_run_writes_nothing_and_shows_a_diff(self):
         code, so, se = self.deploy()

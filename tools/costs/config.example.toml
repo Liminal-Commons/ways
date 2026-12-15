@@ -38,3 +38,27 @@ allowance_usd = 2000
 # When the allowance week resets: the weekday (monday to sunday, in English) and the hour (0 to 23), both in UTC.
 reset_weekday = 'saturday'
 reset_hour_utc = 6
+
+# The model prices, read by both tools: one table for each model the sessions use, in dollars per million tokens
+# (input, output, cache_read). Use the provider's list prices. A model with no table is refused by name; the tools
+# never price one as another. Cache writes follow from input (5 minutes: 1.25 times; 1 hour: 2 times). Replace
+# these examples with your own models and prices.
+[prices."claude-opus-5-5"]
+input = 4.00
+output = 20.00
+cache_read = 0.20
+
+[prices."claude-sonnet-5-5"]
+input = 2.00
+output = 10.00
+cache_read = 0.10
+
+[prices."claude-haiku-5-5"]
+input = 0.10
+output = 0.50
+cache_read = 0.01
+
+[prices."claude-fable-5-2"]
+input = 8.00
+output = 40.00
+cache_read = 0.20

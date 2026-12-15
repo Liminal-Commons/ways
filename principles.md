@@ -2,7 +2,7 @@
 
 The principles the ways serve: why the work is done the way it is, when people and agents build together, in any
 project. A project's own principles stay in its own docs, citing, narrowing or adding to these. Each is written as a
-way at the top (how to read one: [the README](README.md), *How to read a way*); the ways that serve each are listed in
+way at the top ([how to read one](docs/how-to-read-a-way.md)); the ways that serve each are listed in
 the index, built from their *Serves:* lines.
 
 *Read when:* a design needs a judgment of how, a second way, or a reason for a way.

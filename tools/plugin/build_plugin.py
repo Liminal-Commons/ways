@@ -14,11 +14,14 @@ Everything is built from what ways_index.py parses of the docs in ways/ and prin
 - the fresh-check agent, agents/fresh-check.md, from the lenses that recur in reviewing-and-landing.md, with the lens
   of a decision settled by two ways.
 - the agent for a piece, agents/piece.md, from the common rules of delegating.md, *The brief*.
+- the harnesses' packages, harnesses/<name>/ for Gemini CLI, Antigravity, Grok Build, Codex and opencode: a manifest, a
+  hooks config calling bin/ways-hook, copies of the skills, the two agents (Codex's as TOML) and, where there is no
+  import, an AGENTS.md with the core inlined; and Claude Code's hooks/hooks.json, which calls the same script.
 Change the doc, then build again.
 
 Narrowest readings, where the design is silent (also in the report of the piece): index.md lists each way as a wrapped
 bullet, since a table's row cannot keep to 120 characters; the short index of the core is each doc's `*Read when:*`
-line in its opening, cut to 16 words; the principle's list holds the ways that serve it directly.
+line in its opening, cut to 14 words; the principle's list holds the ways that serve it directly.
 
 The session's reading, where the design conflicts: its section 4 asks for descriptions shorter than before, built from
 the *When:* phrases, and refused over 400 characters. Joined, the phrases of five docs come to 433 to 770 characters,
@@ -26,6 +29,7 @@ so the description is `<title>: the ways of working for this. Read when <the doc
 sums up the moments of its ways; each way's own moment is in the skill's body and in index.md.
 """
 
+import json
 import re
 import sys
 import textwrap
@@ -36,7 +40,7 @@ import ways_index  # noqa: E402
 
 ROOT = Path(__file__).resolve().parents[2]
 MAX_DESCRIPTION = 400
-INDEX_WORDS = 16
+INDEX_WORDS = 14
 
 # The ways that apply to every reply, so they are put in every session rather than read when an area calls for them
 # (the design's section 4, ways 61 (a)): the doc and the heading of each, the heading as the design names it. *Messages*
@@ -140,7 +144,9 @@ def load(root):
 # ---------------------------------------------------------------- the skills
 
 
-def skill(root, doc):
+def skill(root, doc, harness=None):
+    """The skill of a doc, as (path, text). In a harness's package (harness is its folder name) the pointer names the doc
+    in the ways' clone, since a copy may be moved and a relative path would not hold."""
     if not doc.title:
         fail(f"{doc.path}: needs a '# ' title")
     when = ways_index.opening_read_when(doc)
@@ -153,16 +159,19 @@ def skill(root, doc):
     name = Path(doc.path).stem
     folded = textwrap.fill(description, 118, initial_indent="  ", subsequent_indent="  ", break_on_hyphens=False,
                            break_long_words=False)
+    place = (f"two folders up from this skill's own folder (`../../{doc.path}`)" if harness is None else
+             "in the ways' clone (the folder the session's start names, which holds `ways/`, `index.md` and `bin/`)")
     pointer = textwrap.fill(
         f"This skill only points. The ways for this area are held in one doc, `{doc.path}` at the root of the ways "
-        f"repository, two folders up from this skill's own folder (`../../{doc.path}`). Below, each way with its "
+        f"repository, {place}. Below, each way with its "
         f"moment and its question: read the one the work meets there, by its heading, or the doc whole, and follow "
         f"its links where they bear on the work.", 120)
     listing = "\n".join(
         wrap_item(f"**{w.name}**. When: {phrase(w.text('When') or '')}. Question: {w.text('Settles') or ''}")
         for w in doc.ways)
     body = f"---\nname: {name}\ndescription: >-\n{folded}\n---\n\n# {doc.title}\n\n{pointer}\n\n{listing}\n"
-    return Path(root) / "skills" / name / "SKILL.md", body
+    base = Path(root) / ("skills" if harness is None else f"harnesses/{harness}/skills")
+    return base / name / "SKILL.md", body
 
 
 # ---------------------------------------------------------------- the index
@@ -222,16 +231,16 @@ def answer_only(whole, rel, heading):
 
 
 def moment_index(whole):
-    """When to read each doc: its skill and its *Read when:* line cut short, one item each."""
+    """When to read each doc: its path, its skill and its *Read when:* line cut short, one item each."""
     lines = ["## When to read which doc", "",
-             textwrap.fill("At each moment below, read the doc named before acting (`ways:<name>` is "
-                           "`ways/<name>.md`, and `ways:principles` is `principles.md`), or in Claude Code load its "
-                           "skill. `index.md`, at the folder's root, lists every way by moment and question.", 120), ""]
+             textwrap.fill("At each moment below, read the doc named before acting. Where the harness has skills, "
+                           "`ways:<name>` loads the same doc. `index.md`, at the folder's root, lists every way by "
+                           "moment and question.", 120), ""]
     for doc in whole.docs:
         when = ways_index.opening_read_when(doc)
         if not when:
             fail(f"{doc.path}: its opening needs a '*Read when:*' line, for the core's index")
-        lines.append(wrap_item(f"`ways:{Path(doc.path).stem}`: {cut_words(when, INDEX_WORDS)}"))
+        lines.append(wrap_item(f"`{doc.path}` (`ways:{Path(doc.path).stem}`): {cut_words(when, INDEX_WORDS)}"))
     return "\n".join(lines) + "\n"
 
 
@@ -283,54 +292,224 @@ def lens_list(whole):
     return rel, heading, items
 
 
-def to_agents(items):
-    """The list's links are relative to ways/; an agent's file is in agents/, so a bare doc name gains ../ways/."""
-    return [re.sub(r"\]\(([a-z-]+\.md)\)", r"](../ways/\1)", item) for item in items]
+def to_agents(items, clone=False):
+    """The list's links are relative to ways/; an agent's file is in agents/, so a bare doc name gains ../ways/. In a
+    harness's package the agent may be moved, so it gains ways/, the doc's place in the ways' clone."""
+    prefix = "ways/" if clone else "../ways/"
+    return [re.sub(r"\]\(([a-z-]+\.md)\)", rf"]({prefix}\1)", item) for item in items]
 
 
-def agent(root, whole):
+DESCRIPTIONS = {
+    "fresh-check": ("A fresh check of a design before it goes to the person: reads it cold against the record and the",
+                    "lenses that recur. Give it the design's path, the project's STATE and the project's own lenses."),
+    "piece": ("An agent for one piece of work a session hands off: it brings the ways' common rules for a piece, so",
+              "its brief holds only the piece's own part. Give it the brief's path, its worktree and its branch."),
+}
+DOCS_PLACE = {False: "in the `ways` folder of the plugin, one folder up from this file's",
+              True: "in the `ways` folder of the ways' clone"}
+
+
+def fresh_check_body(whole, clone=False):
     rel, heading, items = lens_list(whole)
-    lenses = "\n".join(wrap_item(item) for item in to_agents(items))
+    lenses = "\n".join(wrap_item(item) for item in to_agents(items, clone))
     intro = textwrap.fill(
         "You are a fresh check: you read a design cold, before it goes to the person, and report what you find. You "
         "change no file, run no git write and send no message. The session that calls you gives you the design's "
         "path, the project's record (its STATE: the person's aims and decisions) and the project's own lenses; read "
-        "them all, and the docs the design would change. The ways' docs named below are in the `ways` folder of the "
-        "plugin, one folder up from this file's.", 120)
+        "them all, and the docs the design would change. The ways' docs named below are "
+        f"{DOCS_PLACE[clone]}.", 120)
     ask = textwrap.fill(
         "Read the design against the record: does it carry out what the person decided, no more and no less? Then "
         "read it against each lens below, and the project's own. Report each finding by weight, with its section and "
         "line, what is wrong and what would fix it. Say plainly when a lens found nothing. Return your findings as "
         "text.", 120)
-    body = ("---\nname: fresh-check\ndescription: >-\n"
-            "  A fresh check of a design before it goes to the person: reads it cold against the record and the\n"
-            "  lenses that recur. Give it the design's path, the project's STATE and the project's own lenses.\n"
-            "tools: Read, Grep, Glob, Bash, WebFetch\nmodel: sonnet\n---\n\n"
-            f"{intro}\n\n{ask}\n\n## The lenses that recur\n\n{lenses}\n\n"
+    return (f"{intro}\n\n{ask}\n\n## The lenses that recur\n\n{lenses}\n\n"
             + textwrap.fill(f"Built from `{rel}`, *{heading}*, by `tools/plugin/build_plugin.py`; never edit this "
                             "file by hand.", 120) + "\n")
-    return Path(root) / "agents" / "fresh-check.md", body
 
 
-def piece_agent(root, whole):
+def piece_body(whole, clone=False):
     rel, heading, items = listed(whole, PIECE, "PIECE")
-    rules = "\n".join(wrap_item(item) for item in to_agents(items))
+    rules = "\n".join(wrap_item(item) for item in to_agents(items, clone))
     intro = textwrap.fill(
         "You are an agent for one piece of work, handed off by a session. Your brief, which the session gives you as a "
         "file's path or as text, holds the piece's own part: where the work stands, where you work, what to build, its "
         "checks, and what your report must say. Read it whole first, the docs it names, and the project's page of how "
         "a session works where it has one (its own ways, and what it grants a piece). The common rules below hold "
-        "for every piece; keep them as written. The ways' docs they name are in the `ways` folder of the plugin, one "
-        "folder up from this file's: read one where a rule needs it. Where the brief and a rule below conflict, stop "
-        "short of the conflict and say so in your report.", 120)
-    body = ("---\nname: piece\ndescription: >-\n"
-            "  An agent for one piece of work a session hands off: it brings the ways' common rules for a piece, so\n"
-            "  its brief holds only the piece's own part. Give it the brief's path, its worktree and its branch.\n"
-            "model: sonnet\n---\n\n"
-            f"{intro}\n\n## The common rules\n\n{rules}\n\n"
+        f"for every piece; keep them as written. The ways' docs they name are {DOCS_PLACE[clone]}: read one where a "
+        "rule needs it. Where the brief and a rule below conflict, stop short of the conflict and say so in your "
+        "report.", 120)
+    return (f"{intro}\n\n## The common rules\n\n{rules}\n\n"
             + textwrap.fill(f"Built from `{rel}`, *{heading}*, by `tools/plugin/build_plugin.py`; never edit this "
                             "file by hand.", 120) + "\n")
-    return Path(root) / "agents" / "piece.md", body
+
+
+BODIES = {"fresh-check": fresh_check_body, "piece": piece_body}
+CLAUDE_EXTRA = {"fresh-check": "tools: Read, Grep, Glob, Bash, WebFetch\nmodel: sonnet", "piece": "model: sonnet"}
+TOML_LITERAL = "'" * 3
+
+
+def agent_file(harness, name, body):
+    """An agent's file for a harness (None is Claude Code's), as (name of the file, text)."""
+    desc = "\n".join("  " + line for line in DESCRIPTIONS[name])
+    if harness == "codex":
+        flat = " ".join(DESCRIPTIONS[name]).replace("\\", "\\\\").replace('"', '\\"')
+        if TOML_LITERAL in body:
+            fail(f"agent {name}: its text holds {TOML_LITERAL}, which Codex's TOML literal string cannot")
+        return f"{name}.toml", (f'name = "{name}"\ndescription = "{flat}"\n'
+                                f"developer_instructions = {TOML_LITERAL}\n{body}{TOML_LITERAL}\n")
+    # Claude Code gets its tools and model; opencode takes its name from the file, and a mode; Grok Build's fresh-check
+    # is read-only; Gemini CLI and Antigravity (whose format is unconfirmed) take a name and a description.
+    readonly = "\nreadonly: true" if name == "fresh-check" else ""
+    head = {None: f"name: {name}\ndescription: >-\n{desc}\n{CLAUDE_EXTRA[name]}",
+            "opencode": f"description: >-\n{desc}\nmode: subagent",
+            "grok-build": f"name: {name}\ndescription: >-\n{desc}{readonly}"
+            }.get(harness, f"name: {name}\ndescription: >-\n{desc}")
+    return f"{name}.md", f"---\n{head}\n---\n\n{body}"
+
+
+def agents(root, whole, harness=None):
+    base = Path(root) / ("agents" if harness is None else f"harnesses/{harness}/agents")
+    files = []
+    for name, make in BODIES.items():
+        filename, text = agent_file(harness, name, make(whole, clone=harness is not None))
+        files.append((base / filename, text))
+    return files
+
+
+# ---------------------------------------------------------------- the harnesses' packages
+
+# The harnesses besides Claude Code, each built to harnesses/<name>/ (design section 5): its manifest's place, the
+# variable of its own that names the package's folder, whether it has an AGENTS.md with the core inlined (where there
+# is no import: a build output, never edited by hand; opencode's too, beside its plugin), and its hook events (its own names) with what each prints. The
+# hooks call bin/ways-hook, two folders up from the package in the clone. Antigravity, Grok Build and Codex are said to
+# honour Claude Code's name for the folder (CLAUDE_PLUGIN_ROOT): unconfirmed (report D).
+HARNESS_PLUGINS = {
+    "gemini-cli": {"manifest": "gemini-extension.json", "root": "${extensionPath}", "inlined": False,
+                   "events": (("SessionStart", "session-start"), ("BeforeAgent", "prompt"))},
+    "antigravity": {"manifest": "plugin.json", "root": "${CLAUDE_PLUGIN_ROOT}", "inlined": True,
+                    "events": (("PreInvocation", "prompt"),)},
+    "grok-build": {"manifest": ".cursor-plugin/plugin.json", "root": "${CLAUDE_PLUGIN_ROOT}", "inlined": True,
+                   "events": (("sessionStart", "session-start"),)},
+    "codex": {"manifest": ".codex-plugin/plugin.json", "root": "${CLAUDE_PLUGIN_ROOT}", "inlined": True,
+              "events": (("SessionStart", "session-start"), ("UserPromptSubmit", "prompt"))},
+}
+OPENCODE = "opencode"
+HARNESS_FOLDERS = [*HARNESS_PLUGINS, OPENCODE]
+MANIFEST_DESCRIPTION = "The ways of working: a few always on, and a skill per area pointing to its doc."
+
+OPENCODE_PLUGIN = """// Built by tools/plugin/build_plugin.py; never edit this file by hand.
+// Puts the time in the system prompt before each model call, from bin/ways-hook three folders up from this file in
+// the ways' clone. The hook's name is unconfirmed on opencode 1.19.6 (report D).
+import { execFileSync } from "node:child_process";
+import { fileURLToPath } from "node:url";
+
+const hook = fileURLToPath(new URL("../../../bin/ways-hook", import.meta.url));
+
+function theTime() {
+  const args = ["run", "--no-project", "python", "-X", "utf8", "-I", hook, "opencode", "prompt"];
+  return execFileSync("uv", args, { encoding: "utf8" });
+}
+
+export const Ways = async () => ({
+  "experimental.chat.system.transform": async (_input, output) => {
+    output.system.push(theTime());
+  },
+});
+"""
+
+
+def hook_command(base, harness, event):
+    return f'uv run --no-project python -X utf8 -I "{base}/bin/ways-hook" {harness} {event}'
+
+
+def hooks_config(harness):
+    """A hooks config calling bin/ways-hook: for Claude Code (None) or one of HARNESS_PLUGINS."""
+    if harness is None:
+        base, events = "${CLAUDE_PLUGIN_ROOT}", (("SessionStart", "session-start"), ("UserPromptSubmit", "prompt"))
+        name = "claude-code"
+    else:
+        spec = HARNESS_PLUGINS[harness]
+        base, events, name = spec["root"] + "/../..", spec["events"], harness
+    commands = {event: hook_command(base, name, kind) for event, kind in events}
+    if harness is None:
+        # Claude Code runs the command line through a shell, so where `uv` is not on its path the start hook still
+        # prints the core and the folder line, as `cat` and `printf` did before the script (narrowest reading: only
+        # the start hook, whose text is whole without the script).
+        commands["SessionStart"] += (f' || {{ cat "{base}/hooks/core.md"; printf \'\\nThe ways folder: %s (its docs in '
+                                     f'ways/, its commands in bin/)\\n\' "{base}"; }}')
+    if harness == "grok-build":
+        return json.dumps({"version": 1, "hooks": {e: [{"command": c}] for e, c in commands.items()}}, indent=2) + "\n"
+    return json.dumps({"hooks": {e: [{"hooks": [{"type": "command", "command": c}]}] for e, c in commands.items()}},
+                      indent=2) + "\n"
+
+
+def plugin_version(root):
+    path = Path(root) / ".claude-plugin" / "plugin.json"
+    if not path.is_file():
+        fail(f"{path}: the plugin's manifest, whose version the harnesses' manifests take, is not there")
+    return json.loads(path.read_text(encoding="utf-8"))["version"]
+
+
+ITEM_START = re.compile(r"^( *)(?:[-*+]|\d{1,9}[.)]) +")
+
+
+def rewrap_long(text):
+    """Refill each paragraph or list item that has a line over 120 characters, keeping its first line's marker and
+    its continuation indent; a longer link can push a line over."""
+    out, item = [], []
+
+    def flush():
+        if any(len(line) > 120 for line in item):
+            marker = ITEM_START.match(item[0])
+            first = item[0][:marker.end()] if marker else re.match(r" *", item[0]).group()
+            rest = item[1][:len(item[1]) - len(item[1].lstrip())] if len(item) > 1 else " " * len(first)
+            body = " ".join(line.strip() for line in item)[len(first.strip()):].strip() if marker else " ".join(
+                line.strip() for line in item)
+            out.append(textwrap.fill(body, 120, initial_indent=first, subsequent_indent=rest, break_on_hyphens=False,
+                                     break_long_words=False))
+        else:
+            out.extend(item)
+        item.clear()
+
+    for line in text.split("\n"):
+        if not line.strip() or ITEM_START.match(line) or line.startswith("#"):
+            flush()
+        if not line.strip() or line.startswith("#"):
+            out.append(line)
+        else:
+            item.append(line)
+    flush()
+    return "\n".join(out)
+
+
+def agents_md(core_text):
+    """The core inlined; its links are relative to ways/, so each gains the two folders up from the package."""
+    core_text = re.sub(r"\]\(([a-z-]+\.md)\)",
+                       lambda m: "](../../" + ("" if m.group(1) == "principles.md" else "ways/") + m.group(1) + ")",
+                       core_text)
+    core_text = rewrap_long(core_text)
+    return (core_text.rstrip("\n") + "\n\nThe ways folder is the ways' clone: the folder that holds `ways/`, `index.md` "
+            "and `bin/`.\n")
+
+
+def harness_outputs(root, whole, core_text):
+    """Claude Code's hooks config, and each other harness's package, as (path, text)."""
+    out = [(Path(root) / "hooks" / "hooks.json", hooks_config(None))]
+    version = plugin_version(root)
+    for harness, spec in HARNESS_PLUGINS.items():
+        base = Path(root) / "harnesses" / harness
+        manifest = json.dumps({"name": "ways", "version": version, "description": MANIFEST_DESCRIPTION}, indent=2)
+        out.append((base / spec["manifest"], manifest + "\n"))
+        out.append((base / "hooks" / "hooks.json", hooks_config(harness)))
+        if spec["inlined"]:
+            out.append((base / "AGENTS.md", agents_md(core_text)))
+    # opencode has no import, only an `instructions` key that takes a file's path, so it too gets the core inlined.
+    out.append((Path(root) / "harnesses" / OPENCODE / "plugins" / "ways.js", OPENCODE_PLUGIN))
+    out.append((Path(root) / "harnesses" / OPENCODE / "AGENTS.md", agents_md(core_text)))
+    for harness in HARNESS_FOLDERS:
+        out += [skill(root, d, harness) for d in whole.docs] + agents(root, whole, harness)
+    return out
 
 
 # ---------------------------------------------------------------- the whole
@@ -339,8 +518,9 @@ def piece_agent(root, whole):
 def outputs(root):
     """Every built file of a product folder, as (path, text). Refuses (exits) where a doc cannot be built from."""
     docs, whole = load(root)
-    return ([skill(root, d) for d in docs] + [(Path(root) / "index.md", index(whole)), core(root, whole),
-                                              agent(root, whole), piece_agent(root, whole)])
+    core_path, core_text = core(root, whole)
+    return ([skill(root, d) for d in docs] + [(Path(root) / "index.md", index(whole)), (core_path, core_text)]
+            + agents(root, whole) + harness_outputs(root, whole, core_text))
 
 
 def stale_files(root, write=False):
@@ -356,10 +536,11 @@ def stale_files(root, write=False):
         if write:
             path.parent.mkdir(parents=True, exist_ok=True)
             path.write_bytes(body.encode("utf-8"))
-    names = {Path(p.relative_to(root)).parts[1] for p, _ in built if p.parts[-1] == "SKILL.md"}
-    skills = root / "skills"
-    if skills.is_dir():
-        stale += [f"skills/{d.name} (no doc)" for d in sorted(skills.iterdir()) if d.is_dir() and d.name not in names]
+    names = {p.parts[-2] for p, _ in built if p.parts[-1] == "SKILL.md"}
+    for skills in [root / "skills"] + [root / "harnesses" / h / "skills" for h in HARNESS_FOLDERS]:
+        if skills.is_dir():
+            stale += [f"{skills.relative_to(root).as_posix()}/{d.name} (no doc)" for d in sorted(skills.iterdir())
+                      if d.is_dir() and d.name not in names]
     return stale
 
 

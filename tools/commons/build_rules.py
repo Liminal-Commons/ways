@@ -2,7 +2,7 @@
 
 Usage: build_rules.py build  --node <repo> --source <path in it> --ways <clone> --out <file>
        build_rules.py check  <file> --node <repo> --source <path> --ways <clone> [--max-bytes N] [--max-lines N]
-                             [--plugins <installed_plugins.json>]
+                             [--plugins <installed_plugins.json>] [--clone-tag <tag> ...]
        build_rules.py deploy --node <repo> --source <path> --ways <clone> --target <file> --log <file> --who <text>
                              [--yes] [--force --backup-dir <folder>] [--max-bytes N] [--max-lines N]
 
@@ -10,7 +10,10 @@ Exit codes: 0 done; 1 a build refused (pin, missing doc or heading, a name in an
 2 usage error or a missing input; 3 check: the body no longer matches its hash (edited by hand); 4 check: a rebuild
 from the pin differs (stale); 5 check or deploy: over the size limit; 6 deploy: the node's repository is not clean;
 7 deploy: the target was edited by hand and --force was not given; 8 check: the record of installed plugins cannot
-be read or is not in the shape expected.
+be read or is not in the shape expected; 9 check: a --clone-tag names no tag of the ways' clone.
+A pin is read from one of two places, and the check says which: Claude Code's record of installed plugins (the
+default), or, for a harness with no pin of its own, a tag of the ways' clone named by --clone-tag (repeatable): the
+tag's commit is compared with the pin. With --clone-tag and no --plugins, the plugin record is not read.
 Standard library only. The README holds the source format.
 """
 
@@ -260,11 +263,21 @@ def cmd_check(args):
         problems.append((5, finding))
     print("the ways in use on this node (what is installed, not what a running session loaded):")
     print(clone_line(args.ways, tag, commit))
-    try:
-        for line in plugin_listing(read_plugin_record(args.plugins), commit):
-            print(line)
-    except ValueError as error:
-        problems.append((8, f"the record of installed plugins: {error}"))
+    if args.plugins is not None or not args.clone_tag:
+        record = args.plugins or DEFAULT_PLUGINS
+        print(f"pin read from Claude Code's record of installed plugins ({record}):")
+        try:
+            for line in plugin_listing(read_plugin_record(record), commit):
+                print(line)
+        except ValueError as error:
+            problems.append((8, f"the record of installed plugins: {error}"))
+    if args.clone_tag:
+        print("pin read from tags of the ways' clone (for a harness with no pin of its own):")
+        for name in args.clone_tag:
+            try:
+                print(clone_tag_line(args.ways, name, commit))
+            except ValueError as error:
+                problems.append((9, str(error)))
     for _, message in problems:
         print(f"check: {message}", file=sys.stderr)
     if problems:
@@ -325,6 +338,16 @@ def plugin_listing(found, commit):
         mark = "at the pin" if all(sha == commit for sha in shas) else "NOT at the pin"
         lines.append(f"  {path}: ways {shown}, {mark}")
     return lines or ["  no project takes the ways plugin"]
+
+
+def clone_tag_line(ways, name, commit):
+    """A line saying which commit a tag of the ways' clone names, and whether that is the pin. Raises ValueError when
+    the clone has no such tag."""
+    named = git(ways, "rev-parse", "--verify", "--quiet", f"refs/tags/{name}^{{commit}}", check=False)
+    if named is None:
+        raise ValueError(f"the ways clone has no tag {name}")
+    named = named.strip()
+    return f"  tag {name}: ways {named[:SHORT]}, {'at the pin' if named == commit else 'NOT at the pin'}"
 
 
 def clone_line(ways, tag, commit):
@@ -412,8 +435,11 @@ def parser():
     check.add_argument("file")
     common(check)
     limits(check)
-    check.add_argument("--plugins", default=DEFAULT_PLUGINS, help="Claude Code's record of installed plugins "
-                       "(default: ~/.claude/plugins/installed_plugins.json of the user this runs as)")
+    check.add_argument("--plugins", default=None, help="Claude Code's record of installed plugins (default: "
+                       "~/.claude/plugins/installed_plugins.json of the user this runs as, read unless a "
+                       "--clone-tag is given)")
+    check.add_argument("--clone-tag", action="append", default=[], metavar="TAG", help="a pin that is a tag of the "
+                       "ways' clone, for a harness with no pin of its own; repeat for more than one")
     deploy = sub.add_parser("deploy")
     common(deploy)
     limits(deploy)

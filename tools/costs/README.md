@@ -1,8 +1,10 @@
 # Costs
 
-What a Claude Code session and its agents spend, measured from the transcripts Claude Code keeps on this machine
-(`~/.claude/projects/<folder>/<session>.jsonl`, and the agents' under `<session>/subagents/`). The way they serve is
-[time-and-cost.md](../../ways/time-and-cost.md), *An estimate before, a ledger row after*.
+What an agent's session and the agents it starts spend, measured from the harness's record on this machine. The record
+read now is Claude Code's (`~/.claude/projects/<folder>/<session>.jsonl`, and the agents' under
+`<session>/subagents/`), through its reader, [records/claude_code.py](../records/claude_code.py). Another harness's
+reader comes when a project uses that harness and its record's format is confirmed; none is written before. The
+way they serve is [time-and-cost.md](../../ways/time-and-cost.md), *An estimate before, a ledger row after*.
 
 ## What each tool does
 
@@ -16,10 +18,14 @@ What a Claude Code session and its agents spend, measured from the transcripts C
   project's cost at API prices, the account's other use on this machine, this allowance week's use as a share of the
   allowance, money paid at OpenRouter (when a key is given), the time in processes and the words written to the
   person.
-- `config.example.toml`: every setting, with its comment. Prices per model are in the tool, not the config.
+- `refit_ledger.py <ledger.tsv>`: rewrites a ledger's header once, from `claude_working_min`, `his_messages` and
+  `words_to_him` to `agent_working_min`, `person_messages` and `words_to_person`; its rows are unchanged. It refuses
+  a file that is not a ledger and leaves one already refit as it is.
+- `config.example.toml`: every setting, with its comment, the prices among them: a `[prices."<model>"]` table
+  (`input`, `output`, `cache_read`, dollars per million tokens) for each model used.
 
-Prices are the Claude API's list prices. On a subscription they are not money paid; they measure the share of the
-weekly allowance the work uses.
+Prices are the provider's list prices, set in the config. On a subscription they are not money paid; they measure the
+share of the weekly allowance the work uses.
 
 ## Steps
 
@@ -49,6 +55,9 @@ weekly allowance the work uses.
 
 - The folder's name is the project's path with separators and the colon turned into hyphens (`C:\work\app` becomes
   `c--work-app`); list `~/.claude/projects/` to see it.
-- A new Claude model needs its prices added to `PRICES` in `session_costs.py`; until then it is priced as Opus.
+- A new model needs its `[prices."<model>"]` table in the config; until then the tool stops, naming the model. It
+  never prices one model as another.
+- The JSON's keys are neutral too: `person_messages`, `words_to_person`, `agent_working_s` and the episode's
+  `person_*` and `agent_*` keys.
 - `week.py` reads the OpenRouter key's file and asks `openrouter.ai` for the key's own usage, which costs nothing.
   No other network call is made.

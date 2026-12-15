@@ -2,7 +2,7 @@
 
 When two agents work on one project as peers, often in different harnesses, or several sessions work for one person: who
 writes where, how they talk, and how each checks the other. An agent a session starts and directs is a delegate, not a
-peer ([delegating.md](delegating.md)). How to read a way: [the README](../README.md).
+peer ([delegating.md](delegating.md)). How to read a way: [how to read a way](../docs/how-to-read-a-way.md).
 
 *Read when:* peer agents, or several sessions for one person; passing a repository's writing; writing to a peer.
 

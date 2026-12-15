@@ -4,7 +4,7 @@ How a session helps a project's founders make informed choices about the laws an
 they build. A project's *frame* is its short account of what it is, who makes it and where, whom it serves, and how it
 reaches them. This doc covers the frame, the research, what each obligation becomes, choices and counsel, and keeping
 it current. Which laws apply differs from project to project, and what a project finds is its own. Neither this doc
-nor a session's research is legal advice. How to read a way: [the README](../README.md).
+nor a session's research is legal advice. How to read a way: [how to read a way](../docs/how-to-read-a-way.md).
 
 *Read when:* making what others use or holds their data, a design changing that, or a frame's review.
 

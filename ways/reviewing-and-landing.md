@@ -1,7 +1,7 @@
 # Reviewing and landing
 
 The checks a design passes before it goes to the person, how work is taken in and landed, and how it is committed. How
-to read a way: [the README](../README.md).
+to read a way: [how to read a way](../docs/how-to-read-a-way.md).
 
 *Read when:* checking a design for the person, taking in an agent's work, landing, committing, pushing or releasing.
 
