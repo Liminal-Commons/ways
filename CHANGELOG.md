@@ -4,6 +4,46 @@ Each release, newest first. A way removed, or changed so that a project must wor
 way added, a minor; wording and fixes that change no way, a patch. While the repository is private the version stays
 below 1.0.0, and a release that would be major raises the minor number instead.
 
+## v0.16.0 (2026-12-15)
+
+- **What a reflection by four sessions found** (`ways 123` to `ways 132`, at his words of 2026-12-15 ~01:28 to ~02:09
+  UTC). Most of it the ways already said; these are the parts that were new.
+  - **A miss:** *Where a change lands* (`learning.md`) gains point 6: name the principle a miss breaks, ask what does
+    not fit, list the others of its kind and say where the kind ends; an exception a rule keeps is a hint.
+    *Changing a way* (`the-record.md`): a candidate names the principle it serves, and a miss of a way held only by
+    advice asks whether a check, a tool or a hook could hold it.
+  - **Read at the source:** a claim about a cause or an absence is read first in the code or the data that steers it
+    (*Claim no more than was checked*, point 5). A timeout just after a change is a finding (*A failure called flaky
+    is traced first*). An estimate names the seams it crosses (*An estimate before, a ledger row after*). A writer
+    names to a cold reader what it doubts, never what to skip (*A peer's cold read before landing*).
+  - **New ways:** *The walk after a release* (`reviewing-and-landing.md`); *Several sessions for one person*
+    (`peer-working.md`); *A reflection* and *The moment of the cycle (a trial)* (`learning.md`); *Walk a step before
+    sending the person to it* (`working-with-a-person.md`).
+  - **Changed:** *The whole check before every commit*, on a machine several sessions share, runs the checks near each
+    change and the whole check after a run of landings. *The channel between peers*: an entry names its reader first.
+    *One holder for each fact*: a made copy has a check. *A screen is checked by looking at it*, point 4, and *A check
+    changes only where a decided design replaces it*, point 4: checks find what a person meets, and an assumption no
+    design names may change, said in the commit. *Lines and endings* points to the rewrap tool. *The prose check*:
+    commit and peer messages get a second look at their quotation marks. *A rehearsal before production* uses the way
+    back.
+  - **Tools** (`ways 129`, and `ways 132`'s): the page builders (`tools/review-pages/`) read the clock for their
+    stamp, and take only who builds the page (`"<by>"` in place of `"<stamp>"`). The prose check's `future-stamp`
+    reads a date beside a stamp as its day, so an earlier day's time passes, and passes over a file that says it is
+    not edited by hand.
+  - Ways added, so this release raises the minor number.
+- **Wording for any agent and harness** (a read he asked for on 2026-12-15 at about 02:38 UTC): where the docs, the
+  core and the index named Claude or Claude Code without need, they now say the agent or the harness, with Claude
+  Code as an example where a command is its own (`/usage`, `/clear`, the `ways` plugin, skills). The README follows:
+  a project's one line may go in its CLAUDE.md or AGENTS.md, an agent of another harness is named among what the
+  short install leaves out, and the example page of how a session works is `docs/how-a-session-works.md`. So do the
+  built index's lead-in, *Where a change lands* (`learning.md`) and `time-and-cost.md`, where `/usage` and `/clear`
+  are marked as Claude Code's. What the ways ask is unchanged.
+- **For any agent and harness** (`ways 133` to `ways 135` (b), at his word of 2026-12-15 ~03:21 UTC): *Which model*
+  says agents run on the middle rung of the harness's models, with Sonnet as Claude's; *A page for their review* asks
+  for a private page the person can open, an artifact where the harness makes them; *Commit by path, and push* has
+  each agent commit as its own identity, set for its worktree or its commits. The core's size stays as it is until
+  its trial is read (`ways 136` (a)).
+
 ## v0.15.1 (2026-12-13)
 
 - **The front page, refreshed:** `README.md` now opens with what the ways are and what a person gets from them, shows

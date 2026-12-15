@@ -244,6 +244,31 @@ class FutureStamp(Case):
         self.assertIn("20 minutes later", lines[0])
         self.assertEqual(self.staged("~23:50\n", "00:10", "m.md")[0], 0)
 
+    def test_a_date_beside_gives_the_stamp_its_day(self):
+        now = "2026-12-15T10:00"
+        self.assertEqual(self.staged("His word of 14 December ~10:30.\n", now)[0], 0)
+        self.assertEqual(self.staged("His word of 2026-12-14 ~10:30.\n", now, "m.md")[0], 0)
+        self.assertEqual(self.staged("On December 14, 2026 at ~10:30.\n", now, "k.md")[0], 0)
+        code, lines = self.staged("Today, 2026-12-15, ~10:30 UTC.\n", now, "j.md")
+        self.assertEqual(code, 1)
+        self.assertIn("~10:30 is 30 minutes later", lines[0])
+        self.assertEqual(self.staged("15 December ~10:30\n", now, "i.md")[0], 1)
+
+    def test_a_date_beside_is_counted_to_its_day_across_midnight(self):
+        self.assertEqual(self.staged("2026-12-16 ~00:10\n", "2026-12-15T23:50")[0], 1)
+        self.assertEqual(self.staged("2026-12-15 ~00:10\n", "2026-12-15T23:50", "m.md")[0], 0)
+
+    def test_a_date_too_far_or_past_another_stamp_is_not_beside(self):
+        now = "2026-12-15T10:00"
+        self.assertEqual(self.staged("On 2026-12-14, and later in a long while, ~10:30\n", now)[0], 1)
+        self.assertEqual(self.staged("2026-12-14 ~09:00 and ~10:30\n", now, "m.md")[0], 1)
+
+    def test_a_file_a_script_makes_is_not_read_for_stamps(self):
+        made = "// The set, made by make-set.ts from its holder. Not edited\n// by hand: run the script again.\n"
+        self.assertEqual(self.staged(made + "affirmed ~10:30\n", "10:00", "s.ts")[0], 0)
+        self.assertEqual(self.staged("Built by a tool; never edit this file by hand.\n~10:30\n", "10:00", "m.md")[0], 0)
+        self.assertEqual(self.staged("// The set.\n// Edited by hand.\naffirmed ~10:30\n", "10:00", "k.ts")[0], 1)
+
     def test_only_added_lines_are_read(self):
         self.write("o.md", "old ~10:30\n")
         self.git("add", "o.md")

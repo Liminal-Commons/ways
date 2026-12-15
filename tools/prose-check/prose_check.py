@@ -24,6 +24,20 @@ IGNORE_FILE = ".prose-check-ignore"
 # The future-stamp rule: a ~HH:MM stamp, read as UTC, from 1 to 60 minutes later than the clock.
 STAMP = re.compile(r"~(\d{1,2}):(\d{2})(?!\d)")
 WINDOW = 60
+# A date beside a stamp gives it its day: an ISO date, or a day and a month in words, that ends at most BESIDE
+# characters before the stamp, with no other stamp between. A stamp with none is read as today's.
+MONTH_NAMES = ("january", "february", "march", "april", "may", "june", "july", "august", "september", "october",
+               "november", "december")
+_MONTH = "(" + "|".join(MONTH_NAMES) + ")"
+DATE = re.compile(r"(\d{4})-(\d{2})-(\d{2})"
+                  r"|(\d{1,2}) " + _MONTH + r"(?: (\d{4}))?"
+                  r"|" + _MONTH + r" (\d{1,2})(?:,? (\d{4}))?", re.IGNORECASE)
+BESIDE = 16
+# A file a script makes says so in its first MADE_LINES lines; the times in it are its holder's, read there.
+MADE = re.compile(r"\b(?:not|never)\s+(?:be\s+)?edit(?:ed)?\b(?:\s+\S+){0,3}?\s+by\s+hand\b|@generated|\bdo not edit\b",
+                  re.IGNORECASE)
+MADE_LINES = 10
+COMMENT_MARK = re.compile(r"^\s*(?://+|#+|/?\*+|<!--|--|;+)\s*")
 
 # Characters that are found wherever they stand, with the name used in the output.
 MARKED = {
@@ -208,24 +222,57 @@ def collect(paths):
     return files
 
 
-def future_stamps(line, now_minutes):
+def future_stamps(line, now):
     """The ~HH:MM stamps in a line that are 1 to WINDOW minutes later than the clock.
 
-    now_minutes is the clock as minutes since midnight UTC. The difference is counted forward from the clock, modulo
-    a day, so a stamp more than WINDOW minutes ahead reads as an earlier day's and passes, and one past midnight
-    (clock 23:50, stamp ~00:10) counts as 20 minutes ahead. Returns (column, stamp text, minutes ahead).
-    Narrowest reading: every stamp is read as UTC whatever words follow it, and an hour over 23 or a minute over 59
-    is not a time and is left alone.
+    now is the clock, an aware datetime in UTC. A stamp with a date beside it (date_beside) is that day's, and the
+    difference is counted from the clock to that day and time. A stamp without one is read as today's: the
+    difference is counted forward from the clock, modulo a day, so a stamp more than WINDOW minutes ahead reads as an
+    earlier day's and passes, and one past midnight (clock 23:50, stamp ~00:10) counts as 20 minutes ahead. Returns
+    (column, stamp text, minutes ahead). Narrowest reading: every stamp is read as UTC whatever words follow it, and an
+    hour over 23 or a minute over 59 is not a time and is left alone.
     """
     found = []
-    for match in STAMP.finditer(line):
+    stamps = list(STAMP.finditer(line))
+    dates = list(DATE.finditer(line))
+    clock = now.replace(second=0, microsecond=0)
+    for index, match in enumerate(stamps):
         hour, minute = int(match.group(1)), int(match.group(2))
         if hour > 23 or minute > 59:
             continue
-        ahead = (hour * 60 + minute - now_minutes) % 1440
+        day = date_beside(match, dates, stamps[index - 1].end() if index else 0, now)
+        if day is None:
+            ahead = (hour * 60 + minute - (clock.hour * 60 + clock.minute)) % 1440
+        else:
+            at = datetime.datetime(day.year, day.month, day.day, hour, minute, tzinfo=datetime.timezone.utc)
+            ahead = int((at - clock).total_seconds() // 60)
         if 1 <= ahead <= WINDOW:
             found.append((match.start() + 1, match.group(0), ahead))
     return found
+
+
+def date_beside(stamp, dates, after, now):
+    """The day of the date that ends at most BESIDE characters before a stamp and starts after the stamp before it,
+    or None. A date in words without a year is in the clock's year; a date that is no day of the calendar is None."""
+    beside = [d for d in dates if after <= d.start() and d.end() <= stamp.start() <= d.end() + BESIDE]
+    if not beside:
+        return None
+    g = beside[-1].groups()
+    try:
+        if g[0]:
+            return datetime.date(int(g[0]), int(g[1]), int(g[2]))
+        if g[3]:
+            return datetime.date(int(g[5]) if g[5] else now.year, MONTH_NAMES.index(g[4].lower()) + 1, int(g[3]))
+        return datetime.date(int(g[8]) if g[8] else now.year, MONTH_NAMES.index(g[6].lower()) + 1, int(g[7]))
+    except ValueError:
+        return None
+
+
+def made_by_script(content):
+    """Whether a file says, in its first MADE_LINES lines, that it is not edited by hand (a script makes it), its
+    comment marks set aside."""
+    head = " ".join(COMMENT_MARK.sub("", line) for line in content.split("\n")[:MADE_LINES])
+    return bool(MADE.search(head))
 
 
 def added_lines(diff):
@@ -294,7 +341,7 @@ def check_added(path, content, numbers):
             if number in numbers]
 
 
-def check_staged(now_minutes):
+def check_staged(now):
     """Run every rule on the lines the staged commit adds. Returns findings as (path, line, column, kind, text)."""
     root = git_bytes("rev-parse", "--show-toplevel").decode("utf-8", "replace").strip()
     diff = git_bytes("diff", "--cached", "--unified=0", "--no-color", "--no-ext-diff", "--no-textconv",
@@ -317,21 +364,25 @@ def check_staged(now_minutes):
         numbers = {number for number, _ in by_path[path]}
         for number, column, kind, text in check_added(path, content, numbers):
             found.append((path, number, column, kind, text))
+        if made_by_script(content):
+            continue  # a made file's times are its holder's, read where they were written
         for number, text in by_path[path]:
-            for column, stamp, ahead in future_stamps(text, now_minutes):
+            for column, stamp, ahead in future_stamps(text, now):
                 found.append((path, number, column, "future-stamp",
                               "%s is %d minute%s later than the clock (%02d:%02d UTC)" % (
-                                  stamp, ahead, "" if ahead == 1 else "s", now_minutes // 60, now_minutes % 60)))
+                                  stamp, ahead, "" if ahead == 1 else "s", now.hour, now.minute)))
     return sorted(found, key=lambda f: f[:3])
 
 
-def clock_minutes(now=None):
-    """The clock as minutes since midnight UTC; now is an HH:MM string used by the tests in place of the clock."""
-    if now is not None:
-        hour, minute = now.split(":")
-        return int(hour) * 60 + int(minute)
-    stamp = datetime.datetime.now(datetime.timezone.utc)
-    return stamp.hour * 60 + stamp.minute
+def clock(now=None):
+    """The clock, an aware datetime in UTC. now stands in for it in the tests: HH:MM (today) or YYYY-MM-DDTHH:MM."""
+    real = datetime.datetime.now(datetime.timezone.utc).replace(second=0, microsecond=0)
+    if now is None:
+        return real
+    if "T" in now:
+        return datetime.datetime.strptime(now, "%Y-%m-%dT%H:%M").replace(tzinfo=datetime.timezone.utc)
+    hour, minute = now.split(":")
+    return real.replace(hour=int(hour), minute=int(minute))
 
 
 def main(argv=None):
@@ -343,19 +394,19 @@ def main(argv=None):
     parser.add_argument("--staged", action="store_true",
                         help="check every rule on the lines the staged commit adds")
     # For the tests only: stands in for the clock. Not in the design, kept out of the help.
-    parser.add_argument("--now", metavar="HH:MM", help=argparse.SUPPRESS)
+    parser.add_argument("--now", metavar="[YYYY-MM-DDT]HH:MM", help=argparse.SUPPRESS)
     parser.add_argument("paths", nargs="*", metavar="file-or-folder")
     args = parser.parse_args(argv)  # exits with 2 on a usage error
     if bool(args.staged) == bool(args.paths):
         # Narrowest reading: --staged runs every rule on the staged lines and takes no paths.
         parser.error("give files or folders, or --staged alone")
-    if args.now is not None and not re.fullmatch(r"\d{1,2}:\d{2}", args.now):
-        parser.error("--now takes HH:MM")
+    if args.now is not None and not re.fullmatch(r"(\d{4}-\d{2}-\d{2}T)?\d{1,2}:\d{2}", args.now):
+        parser.error("--now takes HH:MM or YYYY-MM-DDTHH:MM")
     sys.stdout.reconfigure(encoding="utf-8", newline="\n")
     sys.stderr.reconfigure(encoding="utf-8", newline="\n")
     if args.staged:
         try:
-            staged = check_staged(clock_minutes(args.now))
+            staged = check_staged(clock(args.now))
         except OSError as error:
             print("prose_check.py: %s" % error, file=sys.stderr)
             return 2

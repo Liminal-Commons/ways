@@ -2,7 +2,7 @@
 
 Usage, from the ways clone:
   uv run --project <ways clone> python -X utf8 -I tools/review-pages/build_desk.py
-      <STATE.md> <out index.html> <head.html> "<stamp>"
+      <STATE.md> <out index.html> <head.html> "<by>"
 
 After the desk is written, the state check (tools/state-check) is run on the same STATE and its findings are printed;
 they never change the exit code.
@@ -21,9 +21,10 @@ import re
 import sys
 
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
-from build2 import body_html, head_with, inline, plain, search_description, state_section  # noqa: E402
+from build2 import body_html, head_with, inline, plain, search_description, stamp, state_section  # noqa: E402
 
-STATE, OUT, HEAD, STAMP = sys.argv[1:5]
+STATE, OUT, HEAD, BY = sys.argv[1:5]
+STAMP = stamp(BY)  # the time read from the clock here (build2.stamp)
 
 md = io.open(STATE, encoding="utf-8").read()
 _h1 = re.search(r"^# (.+)$", md, flags=re.M)

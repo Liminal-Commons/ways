@@ -5,8 +5,8 @@ Usage, from the root of a clone of the ways repository:
     uv run --project . python -X utf8 -I tools/plugin/build_plugin.py --check  (exit 1 if any is out of date)
 
 Everything is built from what ways_index.py parses of the docs in ways/ and principles.md; nothing is written by hand:
-- index.md: every way, grouped by doc as the skills are, then by question: its moment, its question, what holds it, its
-  doc and heading; then what each principle settles, the ways that serve none, and the smaller ways under each larger.
+- index.md: every way, grouped by doc, then by question: its moment, its question, what holds it, its doc and heading;
+  then what each principle settles, the ways that serve none, and the smaller ways under each larger.
 - each doc's skill, skills/<name>/SKILL.md: a description from the doc's *Read when:* line (refused over 400
   characters) and a body listing the doc's ways with moment and question.
 - the core, hooks/core.md, printed into every session by the plugin's SessionStart hook: CORE_HEAD, the frame's
@@ -63,9 +63,10 @@ EXTRA_LENS_KEY = "a decision settled by two ways"
 
 CORE_HEAD = """# The ways of working, always on
 
-This session follows the ways of working of the `ways` plugin (Liminal-Commons/ways). The ways below are put in every
-session; the index at the end names the doc to read at each other moment. A project's own STATE.md or page of how a
-session works comes first for that project. Built by `tools/plugin/build_plugin.py`; never edit it by hand.
+This session follows the ways of working of Liminal-Commons/ways (in Claude Code, the `ways` plugin). The ways below
+are put in every session; the index at the end names the doc to read at each other moment. A project's own STATE.md or
+page of how a session works comes first for that project. Built by `tools/plugin/build_plugin.py`; never edit it by
+hand.
 """
 
 
@@ -176,7 +177,7 @@ def way_line(way, whole):
 
 def index(whole):
     lines = ["# The index of the ways", "",
-             textwrap.fill("Every way, grouped by doc as the skills are, then by question: its moment, its question, "
+             textwrap.fill("Every way, grouped by doc, then by question: its moment, its question, "
                            "what holds it (its rung), and its doc and heading. Built from the docs by "
                            "`tools/plugin/build_plugin.py`; never edit this file by hand.", 120), ""]
     for doc in whole.docs:
@@ -223,9 +224,9 @@ def answer_only(whole, rel, heading):
 def moment_index(whole):
     """When to read each doc: its skill and its *Read when:* line cut short, one item each."""
     lines = ["## When to read which doc", "",
-             textwrap.fill("At each moment below, load the skill named before acting, or read its doc in the plugin "
-                           "folder named below. `index.md`, at that folder's root, lists every way by moment and "
-                           "question.", 120), ""]
+             textwrap.fill("At each moment below, read the doc named before acting (`ways:<name>` is "
+                           "`ways/<name>.md`, and `ways:principles` is `principles.md`), or in Claude Code load its "
+                           "skill. `index.md`, at the folder's root, lists every way by moment and question.", 120), ""]
     for doc in whole.docs:
         when = ways_index.opening_read_when(doc)
         if not when:

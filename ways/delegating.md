@@ -25,7 +25,8 @@ in is [reviewing-and-landing.md](reviewing-and-landing.md). How to read a way: [
 - *When:* choosing a model for an agent
 - *Settles:* which model does an agent run on?
 - *Answer:*
-  - Agents run on Sonnet. Not Haiku for now: the person doubted it could do much of this work (2026-12-08).
+  - Agents run on the middle rung of the harness's models, not the smallest, for now: the person doubted the smallest
+    could do much of this work (2026-12-08). With Claude, that is Sonnet, not Haiku.
   - Work moves to a cheaper model only by measurement.
   - A piece's rung is chosen by what being wrong costs, not by its size: which model builds it, and how strong a check
     it gets. A piece where being wrong costs people (their safety, their data, their money) gets a stronger model, or a
@@ -43,7 +44,7 @@ in is [reviewing-and-landing.md](reviewing-and-landing.md). How to read a way: [
 - *Settles:* where does an agent work, and how is its worktree set?
 - *Answer:*
   1. Make a git worktree of the one working clone (no copy made for the occasion), on a branch of its own named for
-     its piece, in the session's scratchpad.
+     its piece, in the session's own scratch folder.
   2. The agent works only there; the main clone and its main branch are the session's.
   3. It commits on its branch and never pushes. The session reviews the diff, lands it and runs the checks.
   4. Remove the worktree once its work has landed (`git worktree remove`).
@@ -63,11 +64,11 @@ in is [reviewing-and-landing.md](reviewing-and-landing.md). How to read a way: [
   1. **A brief holds the piece's own part:** where the work stands (what exists, what the decided designs say, which
      docs to read, read only; where the project keeps a set and the items the piece touches, by number
      ([invariants-and-possibilities.md](invariants-and-possibilities.md), *The set as a lens*); and that a design's
-     *proposed* or *Claude's reading* marks a detail that is not the person's word, built as written and named in the
-     report); where it works (the worktree, its branch and the commit it starts from
+     *proposed*, or an agent's reading (such as *Claude's reading*), marks a detail that is not the person's word, built
+     as written and named in the report); where it works (the worktree, its branch and the commit it starts from
      ([delegating.md](delegating.md), *Where an agent works*), its scratch folder, and the shared services it may use
-     and how: a test database by its address, ports only from the project's reserved range); what to build; its
-     checks; and what its report must say beyond the common.
+     and how: a test database by its address, ports only from the project's reserved range); what to build; its checks;
+     and what its report must say beyond the common.
   2. **The common rules come with the plugin's agent for a piece** (`agents/piece.md`, built from the list below): a
      session hands each piece to it, and the brief does not restate them. Where that agent cannot be used, as in another
      harness, the brief holds the list, citing this way.

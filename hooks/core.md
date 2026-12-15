@@ -1,8 +1,9 @@
 # The ways of working, always on
 
-This session follows the ways of working of the `ways` plugin (Liminal-Commons/ways). The ways below are put in every
-session; the index at the end names the doc to read at each other moment. A project's own STATE.md or page of how a
-session works comes first for that project. Built by `tools/plugin/build_plugin.py`; never edit it by hand.
+This session follows the ways of working of Liminal-Commons/ways (in Claude Code, the `ways` plugin). The ways below
+are put in every session; the index at the end names the doc to read at each other moment. A project's own STATE.md or
+page of how a session works comes first for that project. Built by `tools/plugin/build_plugin.py`; never edit it by
+hand.
 
 The frame these ways serve: Together, people and agents turn a person's intent into work that is true, holds together,
 serves those it reaches, and costs no more than it needs.
@@ -10,8 +11,9 @@ serves those it reaches, and costs no more than it needs.
 ## Their words, exactly (ways/working-with-a-person.md)
 
 Quotation marks hold only their verbatim words, hedges kept. A reading of their words, or a decision
-recorded from them, is never quoted as theirs; mark it *proposed*, or *Claude's reading*. For the time of their
-message, see [working-with-a-person.md](working-with-a-person.md), *Read the clock before any stamp*.
+recorded from them, is never quoted as theirs; mark it *proposed*, or the agent's reading (for example *Claude's
+reading*). For the time of their message, see [working-with-a-person.md](working-with-a-person.md), *Read the clock
+before any stamp*.
 
 ## Questions are conversation (ways/working-with-a-person.md)
 
@@ -63,14 +65,15 @@ each message; read it there.
 
 1. Commit the files you changed by their paths, never everything in the tree, and push right away
    ([the-record.md](the-record.md), *Tracking first, lightly*).
-2. Commit as the session's own identity, set in the clone's own config, as the machine requires: a name that says
-   which agent it is and whose session it acts in.
-3. End each message with the attribution line the harness gives.
+2. Commit as the agent's own identity, set for its worktree or its commits, as the machine requires: a name that
+   says which agent it is and whose session it acts in.
+3. End each commit message with the attribution line the harness gives, where it gives one.
 
 ## When to read which doc
 
-At each moment below, load the skill named before acting, or read its doc in the plugin folder named below. `index.md`,
-at that folder's root, lists every way by moment and question.
+At each moment below, read the doc named before acting (`ways:<name>` is `ways/<name>.md`, and `ways:principles` is
+`principles.md`), or in Claude Code load its skill. `index.md`, at the folder's root, lists every way by moment and
+question.
 
 - `ways:checks-before-changes`: changing code, a contract or a check; running checks; a screen people see; a flaky
   check...
@@ -80,8 +83,9 @@ at that folder's root, lists every way by moment and question.
   environment...
 - `ways:invariants-and-possibilities`: starting a project's set, changing an item, or checking work against the set.
 - `ways:law-and-regulation`: making what others use or holds their data, a design changing that, or a frame's review.
-- `ways:learning`: a trial, making or reusing, splitting a piece, or moving work to a cheaper rung.
-- `ways:peer-working`: a peer agent on the same project; passing a repository's writing; writing to a peer.
+- `ways:learning`: a trial or reflection, making or reusing, splitting a piece, moving work to a cheaper rung.
+- `ways:peer-working`: peer agents, or several sessions for one person; passing a repository's writing; writing to a
+  peer.
 - `ways:reviewing-and-landing`: checking a design for the person, taking in an agent's work, landing, committing,
   pushing or releasing.
 - `ways:shared-nodes`: a shared machine, its owners, its rules or its traces.

@@ -27,5 +27,6 @@ links where they bear on the work.
   and act on an issue or pull request someone else opened?
 - **A rehearsal before production**. When: a change is about to reach what the world meets. Question: what is a change
   rehearsed on before it reaches production?
+- **The walk after a release**. When: a release has reached what the world meets. Question: when is a release done?
 - **Two sessions in one working copy**. When: another session may commit in the working copy while you work. Question:
   how do I commit without taking in another session's uncommitted change?

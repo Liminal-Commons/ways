@@ -2,11 +2,20 @@
 
 It renders the markdown a doc or a STATE uses to HTML: inline marks, lists, tables, headings, paragraphs and fenced
 code blocks. It reads STATE by the section numbers of ways/the-record.md (2 decisions, 4 waiting, 5 next). And it
-writes a page's head: its title and the `claude:search` meta that says what the page is.
+writes a page's head: its title and the `claude:search` meta that says what the page is. And it writes the stamp, the
+line in a page's header that says when and by whom it was built.
 """
+import datetime
 import html
 import re
 import sys
+
+
+def stamp(by: str, now: "datetime.datetime | None" = None) -> str:
+    """The stamp: the time read from the clock here, never passed in, and who built the page. A time a session types
+    drifts from the clock (ways/working-with-a-person.md, *Read the clock before any stamp*). `now` is for the tests."""
+    now = now or datetime.datetime.now(datetime.timezone.utc)
+    return f"{now:%Y-%m-%d %H:%M} UTC, by {html.escape(by, quote=False)}"
 
 
 def inline(t: str) -> str:

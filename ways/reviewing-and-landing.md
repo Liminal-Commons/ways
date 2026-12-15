@@ -97,13 +97,13 @@ to read a way: [the README](../README.md).
 - *Answer:*
   1. Commit the files you changed by their paths, never everything in the tree, and push right away
      ([the-record.md](the-record.md), *Tracking first, lightly*).
-  2. Commit as the session's own identity, set in the clone's own config, as the machine requires: a name that says
-     which agent it is and whose session it acts in.
-  3. End each message with the attribution line the harness gives.
+  2. Commit as the agent's own identity, set for its worktree or its commits, as the machine requires: a name that
+     says which agent it is and whose session it acts in.
+  3. End each commit message with the attribution line the harness gives, where it gives one.
 - *Why:* a commit of everything takes in what is not yours; work not pushed is lost with the machine.
 - *Serves:* [principles.md](../principles.md), *Write it down, once*
 - *Since:* 2026-12-08
-- *Held by:* each clone's config; advice for the rest.
+- *Held by:* each worktree's config or each commit's author; advice for the rest.
 
 ## When other projects take your work
 
@@ -158,12 +158,27 @@ to read a way: [the README](../README.md).
 - *When:* a change is about to reach what the world meets
 - *Settles:* what is a change rehearsed on before it reaches production?
 - *Answer:* Rehearse it on a copy of production that is newer than production's last change (for example, a rehearsal
-  on a backup of live newer than live's last promotion).
+  on a backup of live newer than live's last promotion). It uses the way back once too
+  ([working-with-a-person.md](working-with-a-person.md), *How a change to what is live is held*, point 5).
 - *Why:* a rehearsal on a copy older than production's last change tests a world that no longer exists.
 - *Serves:* [principles.md](../principles.md), *Owed to all it reaches*
 - *Within:* [working-with-a-person.md](working-with-a-person.md), *How a change to what is live is held*
 - *Since:* 2026-11-27
 - *Held by:* the project's release path where it requires one; advice otherwise.
+
+## The walk after a release
+
+- *When:* a release has reached what the world meets
+- *Settles:* when is a release done?
+- *Answer:* When a test person has walked, in what is live, what the release touched and then the way out (leaving,
+  signing out, removing what they made), and listed what they leave behind. Say what was walked and what was not
+  ([checks-before-changes.md](checks-before-changes.md), *Claim no more than was checked*).
+- *Why:* a walk just after one release found that a person who had left could still sign in, which the rehearsal and
+  every check had passed.
+- *Serves:* [principles.md](../principles.md), *Owed to all it reaches*
+- *Within:* [reviewing-and-landing.md](reviewing-and-landing.md), *A rehearsal before production*
+- *Since:* 2026-12-15
+- *Held by:* advice
 
 ## Two sessions in one working copy
 

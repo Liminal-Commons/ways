@@ -4,7 +4,7 @@ How the work learns: trials, where a change lands, how work moves down the cost-
 something is needed. The principles behind them are [principles.md](../principles.md), which this doc practises and does
 not restate. How to read a way: [the README](../README.md).
 
-*Read when:* a trial, making or reusing, splitting a piece, or moving work to a cheaper rung.
+*Read when:* a trial or reflection, making or reusing, splitting a piece, moving work to a cheaper rung.
 
 ## Trials
 
@@ -25,12 +25,42 @@ not restate. How to read a way: [the README](../README.md).
 - *Since:* 2026-12-04
 - *Held by:* the trials table
 
+## A reflection
+
+- *When:* the person asks the sessions to reflect on the work
+- *Settles:* how does a reflection on the work run?
+- *Answer:*
+  1. Each session reflects alone first, from its own work and notes, before it reads any other's.
+  2. Then the reflections are gathered into themes.
+  3. Then the person's questions come in, as contributions to the themes, not as the frame the reflection is written
+     in.
+- *Why:* a reflection briefed by the person's questions saw what the questions pointed at, until it was set apart from
+  them; written alone, four sessions found what each had met.
+- *Serves:* [principles.md](../principles.md), *Aim at the end, and learn the way*
+- *See also:* [learning.md](learning.md), *Where a change lands: single, double and triple loop*, for where what it
+  finds lands
+- *Since:* 2026-12-15
+- *Held by:* advice
+
+## The moment of the cycle (a trial)
+
+- *When:* the work moves to another moment of the adaptive cycle
+- *Settles:* does a session note where the work is in the adaptive cycle?
+- *Answer:* When the work moves between growing, holding, releasing and reorganising, the session notes the moment it
+  moved to, and what moved it, in one line of the record.
+- *Why:* to learn whether naming the moment helps the work reflect and adapt as it goes, not only at a set
+  reflection. A trial since 2026-12-15, kept or dropped at the next reflection.
+- *Serves:* [principles.md](../principles.md), *Aim at the end, and learn the way*
+- *Within:* [learning.md](learning.md), *Where a change lands: single, double and triple loop*
+- *Since:* 2026-12-15
+- *Held by:* advice; the trials table
+
 ## Say what the loaded ways changed
 
-- *When:* asked what a plugin or skill adds
+- *When:* asked what the ways, or a plugin or skill, add
 - *Settles:* is the loaded guidance in my context, and which part changed what I do?
-- *Answer:* Say which ways were loaded this session (the core and the skills seen), which one you read, and one
-  thing you did because of it. Where none changed anything, say so.
+- *Answer:* Say which ways were loaded this session (the core, and the index or skills seen), which one you read, and
+  one thing you did because of it. Where none changed anything, say so.
 - *Why:* asked for 8 times in one person's sessions; the answer was not known without looking.
 - *Serves:* [principles.md](../principles.md), *Belief beside evidence*
 - *Within:* [learning.md](learning.md), *Trials*
@@ -60,8 +90,13 @@ not restate. How to read a way: [the README](../README.md).
      (for a way, the release signal: [the-record.md](the-record.md), *Changing a way*). **Remember:** a slower level
      rebuilds a faster one; a way rebuilds a decision that went wrong, and the principles a way. This is a frame for
      where a change lands, not a process of its own.
+  6. On a miss, name the principle it breaks, and ask what in the whole does not fit before mending the one place.
+     List the others of its kind, found by looking, and say where the kind ends: it may end in another part or another
+     domain, where one change ends them all. Tell the person which it was, a plain slip included. An exception a rule
+     keeps, the ways' own included, is a hint of a pattern not yet found. The search costs in proportion to what the
+     miss put at stake. A miss of a way held only by advice: [the-record.md](the-record.md), *Changing a way*, point 5.
 - *Why:* a fix that stops at the output leaves the cause to come again; an agent that does not write down what it
-  learned teaches no one.
+  learned teaches no one; a miss mended only where it was seen leaves the others of its kind.
 - *Serves:* [principles.md](../principles.md), *Aim at the end, and learn the way*
 - *Since:* 2026-12-08
 - *Held by:* advice

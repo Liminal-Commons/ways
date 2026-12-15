@@ -61,7 +61,7 @@ How a choice is put to the person, and how their word is recorded. Where it is r
 - *Answer:*
   1. In the record's decisions section (a project's STATE, section 2): their words exactly, the time from the
      transcript ([working-with-a-person.md](working-with-a-person.md), *Their words, exactly*), what was decided, and
-     a line marking any part that is Claude's reading of their words.
+     a line marking any part that is the agent's reading of their words.
   2. In the same commit: the design's *Decided* line (its date and time, and where the words are); the item leaves
      the waiting list; the design is reworked where they changed a choice or a name; its page is rebuilt.
   3. Bring every other doc into line as *A decision reaches every doc* says.
@@ -117,8 +117,8 @@ How a choice is put to the person, and how their word is recorded. Where it is r
 - *Settles:* in what form does something for the person's review go to them?
 - *Answer:*
   1. Write it as a `.md` first: it stays the source, and what a later session reads.
-  2. Present it as a page, a Claude artifact private to them, and give them the link. Record its link and version where
-     the project registers its pages.
+  2. Present it as a page private to them that they can open, and give them the link: an artifact, where the harness
+     makes them. Record its link and version where the project registers its pages.
   3. Rebuild the page from the `.md` when its open items change.
   4. Put no secrets, keys or people's data on a page.
 - *Why:* the `.md` is found and read by later sessions; the page is what the person can open and answer on.

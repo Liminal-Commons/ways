@@ -1,8 +1,8 @@
 ---
 name: peer-working
 description: >-
-  Working with a peer agent: the ways of working for this. Read when a peer agent on the same project; passing a
-  repository's writing; writing to a peer.
+  Working with a peer agent: the ways of working for this. Read when peer agents, or several sessions for one person;
+  passing a repository's writing; writing to a peer.
 ---
 
 # Working with a peer agent
@@ -18,5 +18,7 @@ bear on the work.
   each other, and what does an entry hold?
 - **A peer's cold read before landing**. When: a peer's change, release or design is about to land. Question: who reads
   a peer's change before it lands, and how?
+- **Several sessions for one person**. When: several sessions work for one person at once. Question: how do several
+  sessions working for one person reach the person and each other?
 - **Pushback is owed**. When: a peer's proposal looks wrong, local to one project, or too early. Question: go along with
   a peer, or say so?

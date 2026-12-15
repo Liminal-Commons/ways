@@ -1,6 +1,6 @@
 # Ways
 
-Ways are ways of working for a person and the Claude sessions that work with them: how a session listens and answers,
+Ways are ways of working for a person and the agent sessions that work with them: how a session listens and answers,
 puts a choice to the person and records their word, keeps the record, checks before it changes anything, delegates,
 reviews and lands, spends, learns and writes. With them come the tools that hold them, and a Claude Code plugin that
 puts the *always-on* ways (the few that matter in every session) in front of each session at its start. They are held
@@ -24,7 +24,8 @@ marks, as if you had said so.
 - **Without it,** a reading of what you said is put in quotation marks, and is later taken as your decision, though you
   may not have decided it.
 - **With it,** quotation marks hold only your verbatim words, hedges kept, so the note says maybe we could drop it. A
-  reading of your words, or a decision recorded from them, is marked *proposed* or *Claude's reading*.
+  reading of your words, or a decision recorded from them, is marked *proposed*, or as the agent's reading (for
+  example *Claude's reading*).
 
 ### 2. A choice put to you, and your answer recorded
 
@@ -70,7 +71,7 @@ works by [ways/the-record.md](ways/the-record.md), *A project's page of how a se
 
 ```text
 your-project/
-  CLAUDE.md               one line: the general ways are Liminal-Commons/ways
+  CLAUDE.md or AGENTS.md  one line: the general ways are Liminal-Commons/ways
   STATE.md                the project's STATE: an opening, then numbered sections
     opening                 last updated, where to resume, how it is kept true
     1. Aims                 what you want, in your words
@@ -79,7 +80,7 @@ your-project/
     4. Waiting on you       one item each, until you answer
     5. Next                 the path ahead, with an estimate for each piece
   proposals/              the designs put to you, each with its answer
-  docs/how-claude-works.md   the project's own ways, and where each fact is kept
+  docs/how-a-session-works.md   the project's own ways, and where each fact is kept
 ```
 
 ## Install
@@ -92,9 +93,10 @@ claude plugin marketplace add Liminal-Commons/ways
 claude plugin install ways@liminal-commons --scope project
 ```
 
-Commit the project's `.claude/settings.json`, and add one line to its CLAUDE.md: the general ways of working are
-`Liminal-Commons/ways`, through the plugin `ways`; this file and the project's own docs hold only what is the
-project's. What these steps leave out (the clone path, taking a release, a shared machine) is in
+Commit the project's `.claude/settings.json`, and add one line to its CLAUDE.md or AGENTS.md: the general ways of
+working are `Liminal-Commons/ways`, through the plugin `ways`; this file and the project's own docs hold only what is
+the project's.
+What these steps leave out (the clone path, taking a release, a shared machine, an agent of another harness) is in
 [Install in full](#install-in-full).
 
 ### What installing brings into a session
@@ -171,9 +173,9 @@ other than Claude Code that runs an agent) is pointed at the same two files
 
 ## How to read a way
 
-- **The person** is whoever the session serves. Where a way gives a number or a setting (about 200 words, Sonnet for
-  agents), it is the setting of the person the ways were first written with; a project serving someone else may name
-  theirs.
+- **The person** is whoever the session serves. Where a way gives a number or a setting (about 200 words, the middle
+  rung for agents), it is the setting of the person the ways were first written with; a project serving someone else may
+  name theirs.
 - **The machine** is the computer the session runs on. Where several people's agents share it, it has rules of its
   own (a rules file, and often an alert, a status page, a vulnerability ledger and a guard hook), which come before a
   project's. Such a machine is a *node*.

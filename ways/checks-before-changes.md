@@ -46,10 +46,12 @@ secret or a key; a shared machine; Windows.
   `npm run check`. For docs, the prose check is part of it ([writing.md](writing.md), *The prose check*). Read its exit
   code as it is (*Claim no more than was checked*). Where the project's full check (every suite, its long end-to-end
   runs included) is long, it is not part of this: it runs once after a run of landings
-  ([reviewing-and-landing.md](reviewing-and-landing.md), *A full check after a run of landings*). A check that reads
-  the repository's files reads the untracked ones that are not ignored as well as the tracked ones (`git ls-files
-  --cached --others --exclude-standard`), so a new file is checked before its first commit; it passes over a path
-  listed there that is a link or no longer exists, rather than failing on it.
+  ([reviewing-and-landing.md](reviewing-and-landing.md), *A full check after a run of landings*). On a machine several
+  sessions share, where the whole check cannot run before every commit, each commit runs the checks near its change
+  (the tests of what it changed and of what points to it), and the whole check runs after a run of landings, one
+  runner at a time. A check that reads the repository's files reads the untracked ones that are not ignored as well as
+  the tracked ones (`git ls-files --cached --others --exclude-standard`), so a new file is checked before its first
+  commit; it passes over a path listed there that is a link or no longer exists, rather than failing on it.
 - *Why:* a commit that fails the check lands the failure on whoever comes next.
 - *Serves:* [principles.md](../principles.md), *Claim only what was checked*
 - *Since:* 2026-12-03
@@ -78,6 +80,7 @@ secret or a key; a shared machine; Windows.
      why, in the report of the work.
   2. A check of a flow that no longer exists is removed, not repaired.
   3. A dependency update changes no check.
+  4. An assumption of a check that no design names may change; the commit says which, and why.
 - *Why:* a check bent to pass proves nothing; a check of a flow that is gone cannot fail. It was practised before in
   briefs to agents, in their *Rules*.
 - *Serves:* [principles.md](../principles.md), *Claim only what was checked*
@@ -117,7 +120,10 @@ secret or a key; a shared machine; Windows.
   3. Say what was not checked, and what still runs.
   4. A check that cannot fail is not a check; for one whose flow is gone, see *A check changes only where a decided
      design replaces it*.
-- *Why:* on 2026-12-03 a deploy's wait script piped through `| tail` hid a failed smoke check.
+  5. A claim about a cause or an absence (why something failed, that nothing does a thing) is read first at its
+     source: the code, or the data that steers it (a config, a row, a graph), never from an account of it.
+- *Why:* on 2026-12-03 a deploy's wait script piped through `| tail` hid a failed smoke check; on 2026-12-14 a cause and
+  an absence, each said from an account of the code, were wrong, and the source was both code and the data it read.
 - *Serves:* [principles.md](../principles.md), *Claim only what was checked*
 - *Since:* 2026-12-01
 - *Held by:* advice
@@ -132,7 +138,10 @@ secret or a key; a shared machine; Windows.
   2. Read each capture for overlap, clipping, layers stacked in the wrong order, text too faint to read, and the
      parts of a phone's screen that hardware covers. Mend each before calling the change done.
   3. Say which sizes and states were looked at, and which were not (*Claim no more than was checked*).
-- *Why:* tests passed while screens overlapped, clipped and hid text, again and again in one project's builds.
+  4. A check of a screen finds what it checks by what a person meets there (its words, its role), not by where it
+     sits, so a change of layout leaves the check standing.
+- *Why:* tests passed while screens overlapped, clipped and hid text, again and again in one project's builds; when
+  one project's layout changed, about ten checks broke only because they found things by where they were.
 - *Serves:* [principles.md](../principles.md), *Claim only what was checked*
 - *Since:* 2026-12-12
 - *Held by:* advice; a project's capture script, where it has one
@@ -143,7 +152,8 @@ secret or a key; a shared machine; Windows.
 - *Settles:* run it again, loosen it, or find the cause?
 - *Answer:* Trace what happened in a failing run (its requests, messages, logs and timings) before running it again or
   loosening a limit. Loosen a limit only where the trace shows the limit itself was wrong, and say why in the change
-  (*A check changes only where a decided design replaces it*).
+  (*A check changes only where a decided design replaces it*). A timeout that comes just after a change to what the
+  check waits on is a finding about the change, not load.
 - *Why:* three such failures in one project each hid a fault: a storm of a hundred requests, two calls racing for want
   of an await, and a time limit read from the wall clock on a busy shared machine.
 - *Serves:* [principles.md](../principles.md), *Claim only what was checked*

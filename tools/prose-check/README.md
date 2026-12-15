@@ -23,7 +23,12 @@ column and a short excerpt:
 - `long-line`: a line over 120 characters. *Lines and endings*: at most 120, tables included.
 - `future-stamp`: with `--staged` only, in the lines the staged commit adds, a `~HH:MM` stamp (read as UTC) from 1 to 60
   minutes later than the clock, counted forward across midnight. A stamp of a past event is never later than now; one
-  more than 60 minutes later reads as an earlier day's and passes.
+  more than 60 minutes later reads as an earlier day's and passes. A date beside the stamp gives it its day: an ISO
+  date (`2026-12-14`) or a day and a month in words (`14 December`, `December 14, 2026`; the clock's year when none is
+  written) that ends at most 16 characters before it, with no other stamp between, so `his word of 14 December ~02:19`
+  is that day's, and today's date is counted to the minute. A file that says in its first 10 lines that it is not
+  edited by hand (`Not edited by hand`, `never edit this file by hand`, `@generated`, `do not edit`) is a script's:
+  its stamps are its holder's, and are not read.
   [working-with-a-person.md](../../ways/working-with-a-person.md), *Read the clock before any stamp*.
 
 Text inside a fenced code block is still checked for dashes and control characters, but not for line length. The

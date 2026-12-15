@@ -32,10 +32,13 @@ README](../README.md).
   1. Lines of at most 120 characters, in prose, comments and code, tables included: a table too wide becomes a list.
   2. LF line endings, set for the whole repository in `.gitattributes` (`* text=auto eol=lf`).
   3. On Windows, see [checks-before-changes.md](checks-before-changes.md), *On a Windows machine*.
-- *Why:* a long line hides in a diff and a review page; mixed endings turn every line into a change.
+  4. An item or paragraph an edit made too long is filled again by the rewrap tool
+     ([tools/rewrap/](../tools/rewrap/README.md)), which keeps the item's structure and says which lines it changed.
+- *Why:* a long line hides in a diff and a review page; mixed endings turn every line into a change; a rewrap by hand
+  or by a scratch helper once swallowed the next items.
 - *Serves:* none
 - *Since:* 2026-12-08
-- *Held by:* `.gitattributes`; the prose check
+- *Held by:* `.gitattributes`; the prose check; the rewrap tool
 
 ## Pages
 
@@ -56,7 +59,9 @@ README](../README.md).
 - *Settles:* what does the prose check hold, and where is it described?
 - *Answer:* `tools/prose-check/prose_check.py` checks a doc, and a page's visible text, against this doc, and lists
   every quoted span for a person to confirm. What it checks and how to run it: its
-  [README](../tools/prose-check/README.md).
+  [README](../tools/prose-check/README.md). Its hook reads the files a commit stages, not the commit's message or a
+  message to a peer: before they go, their quotation marks get a second look by hand against
+  [working-with-a-person.md](working-with-a-person.md), *Their words, exactly*.
 - *Why:* a tool held in one place is read in one place; when it runs is the commit's check.
 - *Serves:* [principles.md](../principles.md), *Meet each where they are*
 - *Within:* [writing.md](writing.md), *Plain English*

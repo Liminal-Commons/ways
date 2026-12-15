@@ -38,7 +38,9 @@ README](../README.md).
 - *When:* starting a piece, landing it, or updating STATE
 - *Settles:* what do I record of a piece's cost, and when?
 - *Answer:*
-  1. Before a piece starts: its estimate (time, price at API rates, money paid), beside it in STATE section 5.
+  1. Before a piece starts: its estimate (time, price at API rates, money paid), beside it in STATE section 5. It
+     names each seam the piece crosses (another repository, a service, the data that steers the code) and says which
+     it read at its source.
   2. When it lands: one row in the project's ledger (for example `results/costs/ledger.tsv`), measured from the
      session's transcript and its agents'
      (`tools/costs/session_costs.py <session.jsonl> <out.json> <from> <to>`). The checks' and other processes' run
@@ -57,8 +59,9 @@ README](../README.md).
 
 - *When:* reading a price at API rates on a subscription
 - *Settles:* what does a price at API rates mean when no money is paid?
-- *Answer:* On a subscription with no extra usage, read the price at API rates as the share of the weekly allowance
-  the work uses, not as money paid. Calibrate the allowance from the person's `/usage` reading at a known spend.
+- *Answer:* On a subscription with no extra usage, read the price at API rates as the share of the weekly allowance the
+  work uses, not as money paid. Calibrate the allowance from the person's reading of their usage (in Claude Code,
+  `/usage`) at a known spend.
 - *Why:* the allowance, not money, is what runs out.
 - *Serves:* [principles.md](../principles.md), *Spend in proportion*
 - *Within:* [time-and-cost.md](time-and-cost.md), *An estimate before, a ledger row after*
@@ -70,7 +73,7 @@ README](../README.md).
 - *When:* a piece has landed and no agent of the session runs
 - *Settles:* is this a good point to end the conversation and start a new one?
 - *Answer:* Make STATE's *Resume here* true and pushed, and say in the session's message that this is a good point.
-  The person starts a new conversation (`/clear`) and says to resume.
+  The person starts a new conversation (in Claude Code, `/clear`) and says to resume.
 - *Why:* in the first measure, re-reading a long conversation was over half a session's cost, and its summaries lose
   detail. A trial since 2026-12-08, evaluated by the ledger on 2026-12-15.
 - *Serves:* [principles.md](../principles.md), *Spend in proportion*

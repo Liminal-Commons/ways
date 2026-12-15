@@ -1,8 +1,8 @@
 ---
 name: learning
 description: >-
-  Learning: the ways of working for this. Read when a trial, making or reusing, splitting a piece, or moving work to a
-  cheaper rung.
+  Learning: the ways of working for this. Read when a trial or reflection, making or reusing, splitting a piece,
+  moving work to a cheaper rung.
 ---
 
 # Learning
@@ -14,8 +14,12 @@ on the work.
 
 - **Trials**. When: a choice changes how we work, or which tool does a job. Question: how do I try a choice that shapes
   how we work before it stands?
-- **Say what the loaded ways changed**. When: asked what a plugin or skill adds. Question: is the loaded guidance in my
-  context, and which part changed what I do?
+- **A reflection**. When: the person asks the sessions to reflect on the work. Question: how does a reflection on the
+  work run?
+- **The moment of the cycle (a trial)**. When: the work moves to another moment of the adaptive cycle. Question: does a
+  session note where the work is in the adaptive cycle?
+- **Say what the loaded ways changed**. When: asked what the ways, or a plugin or skill, add. Question: is the loaded
+  guidance in my context, and which part changed what I do?
 - **Where a change lands: single, double and triple loop**. When: a fix or change is made, or an agent finishes its
   work. Question: where does a change or a fix land?
 - **The cost-capability ladder**. When: a piece is handed off, and its rung chosen. Question: which rungs can a piece of

@@ -2,7 +2,7 @@
 
 Usage, from the ways clone:
   uv run --project <ways clone> python -X utf8 -I tools/review-pages/build_doc.py
-      <doc.md> <out index.html> <head.html> <strip.txt> "<stamp>" [--state <STATE.md>]
+      <doc.md> <out index.html> <head.html> <strip.txt> "<by>" [--state <STATE.md>]
 
 <strip.txt> holds the header's one paragraph (what waits on the person), in the doc's markdown; its first line, if it
 starts with "# ", is the page's title instead of the doc's own. Give STATE instead of a file, with --state <STATE.md>,
@@ -22,17 +22,18 @@ import sys
 
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 from build2 import (body_html, head_with, inline, opening_paragraph, search_description,  # noqa: E402
-                    sections, state_section)
+                    sections, stamp, state_section)
 
 ap = argparse.ArgumentParser(description="Build a review page from a .md doc.")
 ap.add_argument("doc")
 ap.add_argument("out")
 ap.add_argument("head")
 ap.add_argument("strip", help="a file holding the header's paragraph, or STATE (then give --state)")
-ap.add_argument("stamp")
+ap.add_argument("by", help="who builds the page; the time beside it is read from the clock")
 ap.add_argument("--state", help="the project's STATE.md, where the strip is STATE")
 args = ap.parse_args()
-DOC, OUT, HEAD, STRIP, STAMP = args.doc, args.out, args.head, args.strip, args.stamp
+DOC, OUT, HEAD, STRIP = args.doc, args.out, args.head, args.strip
+STAMP = stamp(args.by)
 
 md = io.open(DOC, encoding="utf-8").read()
 title = re.search(r"^# (.+)$", md, flags=re.M).group(1).strip()

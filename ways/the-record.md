@@ -15,13 +15,14 @@ put and recorded is [decisions-and-designs.md](decisions-and-designs.md). How to
   3. Keep a table of the project's facts and their one holder, in its page of how a session works
      ([the-record.md](the-record.md), *A project's page of how a session works*).
   4. Build a page, a desk (a page of what waits on the person, built from STATE) or a summary from the holder by a
-     tool, never by hand beside it.
+     tool, never by hand beside it. A copy a tool makes has a check that fails when it differs from its holder, run
+     with the project's checks.
   5. A decision is written once, in the project's STATE, section 2, and nowhere else restated.
 - *Why:* a fact written twice drifts: on 2026-12-06 one project's desk, its STATE section 4 and its proposals set each
-  held a stale copy of one ask.
+  held a stale copy of one ask; on 2026-12-14 a made copy of a project's set was 24 decided items behind its holder.
 - *Serves:* [principles.md](../principles.md), *Write it down, once*
 - *Since:* 2026-12-01
-- *Held by:* the page builders, which build from the holder; advice for the rest.
+- *Held by:* the page builders, which build from the holder; the check of each made copy; advice for the rest.
 
 ## A decision reaches every doc
 
@@ -121,9 +122,9 @@ put and recorded is [decisions-and-designs.md](decisions-and-designs.md). How to
 
 - *When:* a standing instruction is given, or a lesson is learned
 - *Settles:* where is a way, a decision or a lesson written?
-- *Answer:* In the project's record or in the ways, in git. Claude's memory of a workspace holds only facts of one
-  machine that no doc should hold; never a decision or a way. What an agent keeps is the served person's to see,
-  correct and remove.
+- *Answer:* In the project's record or in the ways, in git. An agent's memory of a workspace, where its harness keeps
+  one, holds only facts of one machine that no doc should hold; never a decision or a way. What an agent keeps is the
+  served person's to see, correct and remove.
 - *Why:* how the work is done changes as it goes, and a memory does not cross a session's boundary reliably.
 - *Serves:* [principles.md](../principles.md), *Write it down, once*
 - *Since:* 2026-11-30
@@ -134,10 +135,10 @@ put and recorded is [decisions-and-designs.md](decisions-and-designs.md). How to
 - *When:* a project's page of how a session works is needed or changes
 - *Settles:* what does a project's page of how a session works hold?
 - *Answer:*
-  1. One page (for example `docs/how-claude-works.md`) with: one line citing these ways for the general ways; its table
-     of facts and their holders ([the-record.md](the-record.md), *One holder for each fact*); and **the way for each of
-     its own kinds of change**, a table of *Change*, *The way now*, *Since* and *Interim?* (what the way now cannot yet
-     hold, and what would hold it).
+  1. One page (for example `docs/how-a-session-works.md`) with: one line citing these ways for the general ways; its
+     table of facts and their holders ([the-record.md](the-record.md), *One holder for each fact*); and **the way for
+     each of its own kinds of change**, a table of *Change*, *The way now*, *Since* and *Interim?* (what the way now
+     cannot yet hold, and what would hold it).
   2. It says which command is the way, not how to type it; commands live in the project's handbook.
   3. Beside them, a section of **the project's own ways** ([the-record.md](the-record.md), *A project's own ways*), and,
      for a project whose work others take, **who takes it** ([reviewing-and-landing.md](reviewing-and-landing.md), *When
@@ -180,15 +181,17 @@ put and recorded is [decisions-and-designs.md](decisions-and-designs.md). How to
 - *Settles:* I am changing or retiring a way: what first, what else updates?
 - *Answer:*
   1. Where the change shapes how we work, try it first ([learning.md](learning.md), *Trials*).
-  2. The change is the person's word, recorded where the ways are developed.
+  2. The change is the person's word, recorded where the ways are developed. Each candidate names the principle it
+     serves.
   3. Land the change, the doc it changes and a project's page of how a session works, if it is affected, in one commit;
      it reaches projects in a release ([CHANGELOG.md](../CHANGELOG.md)).
   4. A session in any project that finds a way wanting proposes the change as
      [the-record.md](the-record.md), *A project's own ways* says.
-  5. The release signal: a way held by advice whose misses recur (missed again after it was written, in any project)
-     moves down, to a tool, a check or a hook, or is written again. The session that sees it recur proposes which,
-     naming each miss and where it is recorded; the way's *Held by* then names what holds it. A way that no longer
-     fits at all is retired ([the-record.md](the-record.md), *Retiring a way*).
+  5. The release signal: a miss of a way held only by advice asks whether a check, a tool or a hook could hold it, and
+     the answer goes to the person. A way held by advice whose misses recur (missed again after it was written, in any
+     project) moves down, to a tool, a check or a hook, or is written again. The session that sees it recur proposes
+     which, naming each miss and where it is recorded; the way's *Held by* then names what holds it. A way that no
+     longer fits at all is retired ([the-record.md](the-record.md), *Retiring a way*).
   6. A task a way asks, that a tool can do, becomes a tool: the way's *Held by* names it, and the tool is refined as it
      is used.
 - *Why:* a change made apart from its doc and page leaves two answers; a miss that recurs shows advice is not enough.

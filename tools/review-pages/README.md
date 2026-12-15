@@ -30,11 +30,12 @@ the built pages outside any repository (a scratch folder).
 1. Build the page, the doc or the desk:
 
        uv run --project <ways> python -X utf8 -I tools/review-pages/build_doc.py <doc.md> <out/index.html> \
-           tools/review-pages/head.html <strip.txt> "<stamp>"
+           tools/review-pages/head.html <strip.txt> "<by>"
        uv run --project <ways> python -X utf8 -I tools/review-pages/build_desk.py <STATE.md> <out/index.html> \
-           tools/review-pages/head.html "<stamp>"
+           tools/review-pages/head.html "<by>"
 
-   The stamp is the line in the page's header saying when and by whom it was built.
+   `<by>` is who builds the page, the session's name. The page's header says it beside the time it was built, which
+   the tool reads from the clock: a time typed by a session drifts.
 2. For `build_doc.py`, the strip: `<strip.txt>` is a file holding the header's paragraph (a first line `# Title`
    gives the page its own title). To take it from the project's STATE instead, write `STATE` in place of the file and
    add `--state <STATE.md>`: the header is then the item in section 4 whose `- Source:` line names the doc, or, once
